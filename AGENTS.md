@@ -1,14 +1,26 @@
 # Jogo do Fred
 
-A set of touch games for a 2-year-old, in European Portuguese (`pt-PT`). Main device: Blackview Link 1 (8.7" Android tablet, 800x1340). First built in Muse, now maintained here.
+A set of touch games for a 2-year-old, in European Portuguese (`pt-PT`). Main device: Blackview LINK 1 Kids (8.68" 800x1340, Android 16, a slow quad Cortex-A53). First built in Muse, now maintained here.
 
 A static PWA with no build step and no dependencies: `index.html` holds all HTML, CSS and JS. Serve it with `python3 -m http.server 8000`. The service worker and install only work on `https://` or `localhost`.
+
+## Game rules
+
+Learned from watching the child play. Do not break them.
+
+- **Every touch answers on contact.** React on `pointerdown`; sound never delays or blocks the reaction, even when `AudioContext` or `fetch` fails.
+- **Name first, sound after.** An animal's name is spoken in Portuguese, then the animal is heard.
+- **Real recordings only** for animal sounds, public domain or CC0. Synthesised ones were tried and rejected.
+- **Recorded, lively pt-PT voice** for speech. The device's own voice is only a fallback.
+- **European Portuguese, never Brazilian**, in every word the child sees or hears.
+- **Toddler-proof:** huge targets, no way to lose, no complex menus.
+- **Adult controls** (export, install) sit behind a 2-second press-and-hold: use `onHold`.
 
 ## Things that break silently
 
 - **New files** (sound, voice, icon, font) must be added to `gameFiles()` in `index.html`, or they are missing offline and in the exported ZIP.
 - **The cache name** `jogo-do-fred` is written in both `index.html` and `sw.js`; keep them equal.
-- **Buttons inside the games** register through `onTap`, never a bare `pointerdown`: touch browsers unlock audio only when the finger lifts, and `onTap` waits for that.
+- **Buttons inside the games** register through `onTap`, which stops the follow-up `click` from firing the action twice. Touch browsers unlock audio only when the finger lifts; the `pointerup` listener on `document` does that, and sounds queue until then.
 - **Button counts** come from `fitButtons` and `MIN_CELL`, not from media queries. Size the contents of a button with `--cell`.
 - **Speech** plays recorded clips from `assets/voice/`. A new spoken line needs a clip; without one it falls back to the device's own voice.
 

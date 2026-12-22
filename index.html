@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
     <meta name="color-scheme" content="light dark">
+    <meta name="robots" content="noindex">
     <meta name="theme-color" content="#8fdcff" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#16224a" media="(prefers-color-scheme: dark)">
     <meta name="mobile-web-app-capable" content="yes">
@@ -149,11 +150,14 @@
       .sound-btn:active { transform: scale(0.92); }
       .install-btn {
         flex: none; height: 52px; padding: 0 14px; border-radius: 999px;
-        border: none; background: var(--nav-active); color: #5b4400; cursor: pointer;
-        font-family: inherit; font-size: 18px; font-weight: 800;
+        border: none; color: #5b4400; cursor: pointer;
+        background: linear-gradient(90deg, #ffb01f calc(var(--hold, 0) * 100%), var(--nav-active) 0);
+        display: flex; align-items: center; gap: 8px;
+        font-family: inherit; font-size: 18px; font-weight: 800; line-height: 1;
         box-shadow: 0 4px 14px var(--card-shadow);
       }
       .install-btn[hidden] { display: none; }
+      .install-btn small { display: block; font-size: 13px; font-weight: 700; }
       @media (max-width: 599px) { .install-btn .label { display: none; } }
 
       /* ---------- stage ---------- */
@@ -439,7 +443,7 @@
           <h1>Olá, Fred! <span class="wave">👋</span></h1>
           <p>Toca para brincar 🎉</p>
         </div>
-        <button class="install-btn" id="installBtn" aria-label="Instalar o jogo" hidden>📲 <span class="label">Instalar</span></button>
+        <button class="install-btn" id="installBtn" aria-label="Instalar o jogo (manter premido 2 segundos)" hidden>📲<span class="label"> Instalar<small>manter premido</small></span></button>
         <button class="export-btn" id="exportBtn" aria-label="Exportar o código do jogo (manter premido 2 segundos)" title="Manter premido para exportar o código">⬇️</button>
         <button class="sound-btn" id="soundBtn" aria-label="Ligar ou desligar o som">🔊</button>
       </header>
@@ -532,9 +536,6 @@
     masterGain.connect(audioCtx.destination);
     preloadAnimalSounds();
     preloadVoiceClips();
-  }
-  function audioLocked() {
-    return !!AC && (!audioCtx || audioCtx.state !== "running");
   }
   function ensureAudio() {
     try {
@@ -857,20 +858,7 @@
     var lastPointer = 0;
     el.addEventListener("pointerdown", function (ev) {
       lastPointer = Date.now();
-      if (ev.pointerType === "mouse" || !audioLocked()) {
-        fn(ev);
-        return;
-      }
-      // Os browsers só desbloqueiam o som quando o dedo levanta: enquanto o
-      // som estiver bloqueado, o toque espera por esse momento.
-      function release(up) {
-        if (up.pointerId !== ev.pointerId) return;
-        window.removeEventListener("pointerup", release);
-        window.removeEventListener("pointercancel", release);
-        if (up.type === "pointerup") fn(ev);
-      }
-      window.addEventListener("pointerup", release);
-      window.addEventListener("pointercancel", release);
+      fn(ev);
     });
     el.addEventListener("pointerup", function () {
       lastPointer = Date.now();
@@ -1528,6 +1516,8 @@
       chime(523.25);
     }
   });
+  // Em ecrã tátil o browser só desbloqueia o som quando o dedo levanta. O toque já
+  // respondeu no pointerdown; os sons que pediu ficam em fila até este momento.
   document.addEventListener("pointerup", function () {
     ensureAudio();
     if (!greeted) {
@@ -1548,6 +1538,44 @@
   document.addEventListener("gesturestart", function (e) {
     e.preventDefault();
   });
+  // Controlos de adulto: só respondem depois de premidos 2 segundos, para a
+  // criança não os disparar. O --hold (0 a 1) mostra o progresso no botão.
+  var HOLD_MS = 2000;
+  function onHold(btn, fn) {
+    var start = 0;
+    var frame = null;
+    function end() {
+      if (frame) cancelAnimationFrame(frame);
+      frame = null;
+      btn.classList.remove("holding");
+      btn.style.setProperty("--hold", "0");
+    }
+    function begin(ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (frame) return;
+      start = Date.now();
+      btn.classList.add("holding");
+      frame = requestAnimationFrame(function tick() {
+        var progress = Math.min(1, (Date.now() - start) / HOLD_MS);
+        btn.style.setProperty("--hold", String(progress));
+        if (progress < 1) {
+          frame = requestAnimationFrame(tick);
+          return;
+        }
+        end();
+        fn(ev);
+      });
+    }
+    btn.addEventListener("pointerdown", begin);
+    ["pointerup", "pointerleave", "pointercancel"].forEach(function (type) {
+      btn.addEventListener(type, end);
+    });
+    btn.addEventListener("keydown", function (ev) {
+      if ((ev.key === "Enter" || ev.key === " ") && !ev.repeat) begin(ev);
+    });
+    btn.addEventListener("keyup", end);
+  }
   // Todos os ficheiros do jogo além do index.html: é o que fica guardado para
   // jogar sem internet e o que vai no ZIP exportado.
   function gameFiles() {
@@ -1584,8 +1612,7 @@
     installPrompt = null;
     installBtn.hidden = true;
   });
-  // "click" e não onTap: o browser só aceita prompt() depois de o dedo levantar.
-  installBtn.addEventListener("click", function () {
+  function install() {
     if (installPrompt) {
       installPrompt.prompt();
       installPrompt = null; // cada evento só serve para um pedido
@@ -1593,6 +1620,13 @@
     } else {
       installOverlay.hidden = false;
     }
+  }
+  onHold(installBtn, function (ev) {
+    // o browser só aceita prompt() depois de o dedo levantar
+    if (ev.type === "pointerdown") installBtn.addEventListener("pointerup", install, {
+      once: true
+    });
+    else install();
   });
   document.getElementById("installCloseBtn").addEventListener("click", function () {
     installOverlay.hidden = true;
@@ -1916,51 +1950,12 @@
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape" && !exportOverlay.hidden) exportOverlay.hidden = true;
   });
-  var HOLD_MS = 2000;
-  var holdStart = 0;
-  var holdFrame = null;
-  function endHold() {
-    if (holdFrame) {
-      cancelAnimationFrame(holdFrame);
-      holdFrame = null;
-    }
-    exportBtn.classList.remove("holding");
-    exportBtn.style.setProperty("--hold", "0");
-  }
-  function holdTick() {
-    var progress = Math.min(1, (Date.now() - holdStart) / HOLD_MS);
-    exportBtn.style.setProperty("--hold", String(progress));
-    if (progress >= 1) {
-      endHold();
-      stopAnimalSound();
-      stopVoice();
-      exportOverlay.hidden = false;
-      prepareExport();
-      exportCloseBtn.focus();
-    } else {
-      holdFrame = requestAnimationFrame(holdTick);
-    }
-  }
-  function startHold(ev) {
-    if (ev.preventDefault) ev.preventDefault();
-    if (ev.stopPropagation) ev.stopPropagation();
-    if (!exportOverlay.hidden || holdFrame) return;
-    holdStart = Date.now();
-    exportBtn.classList.add("holding");
-    holdFrame = requestAnimationFrame(holdTick);
-  }
-  exportBtn.addEventListener("pointerdown", startHold);
-  exportBtn.addEventListener("pointerup", endHold);
-  exportBtn.addEventListener("pointerleave", endHold);
-  exportBtn.addEventListener("pointercancel", endHold);
-  exportBtn.addEventListener("click", function (ev) {
-    ev.preventDefault();
-  });
-  exportBtn.addEventListener("keydown", function (ev) {
-    if ((ev.key === "Enter" || ev.key === " ") && !ev.repeat) startHold(ev);
-  });
-  exportBtn.addEventListener("keyup", function (ev) {
-    if (ev.key === "Enter" || ev.key === " ") endHold();
+  onHold(exportBtn, function () {
+    stopAnimalSound();
+    stopVoice();
+    exportOverlay.hidden = false;
+    prepareExport();
+    exportCloseBtn.focus();
   });
 })();</script>
 </body>

@@ -10,9 +10,10 @@ Funciona em tablet, telemóvel e computador, e instala-se a partir do browser.
 O jogo tem de estar alojado num endereço `https://`. Sem isso, o browser mostra
 o jogo mas não o deixa instalar nem jogar sem internet.
 
-- **Android (Chrome):** abre o endereço e toca em **📲 Instalar**, no topo.
-- **iPad (Safari):** abre o endereço, toca em **📲 Instalar** e segue os três
-  passos: Partilhar → Adicionar ao ecrã principal → Adicionar.
+- **Android (Chrome):** abre o endereço e mantém premido **📲 Instalar**,
+  no topo, durante 2 segundos. Em alternativa: menu ⋮ → Adicionar ao ecrã principal.
+- **iPad (Safari):** abre o endereço, mantém premido **📲 Instalar** durante
+  2 segundos e segue os três passos: Partilhar → Adicionar ao ecrã principal → Adicionar.
 
 Na primeira vez deixa o jogo aberto uns segundos com internet, para guardar os
 sons. Depois disso funciona sem rede, e atualiza-se sozinho quando há rede.
