@@ -13,6 +13,7 @@ Learned from watching the child play. Do not break them.
 - **Real recordings only** for animal sounds, public domain or CC0. Synthesised ones were tried and rejected.
 - **Recorded, lively pt-PT voice** for speech. The device's own voice is only a fallback.
 - **European Portuguese, never Brazilian**, in every word the child sees or hears.
+- **No spoken praise over the xylophone.** Tapping keys rains stars every 10 taps, silently.
 - **Toddler-proof:** huge targets, no way to lose, no complex menus.
 - **Adult controls** (export, install) sit behind a 2-second press-and-hold: use `onHold`.
 

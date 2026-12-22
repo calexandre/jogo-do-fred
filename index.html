@@ -1396,7 +1396,7 @@
     onTap(btn, function () {
       ensureAudio();
       playKey(i, false);
-      registerTap();
+      registerTap(true); // sem elogio falado: tapava a música
     });
     keyEls.push(btn);
   });
