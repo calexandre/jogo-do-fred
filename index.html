@@ -59,15 +59,15 @@
       }
 
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-      button { touch-action: manipulation; }
-      html, body { height: 100%; }
+      button { touch-action: none; }
+      html, body { height: 100%; overscroll-behavior: none; }
       body {
         margin: 0;
         font-family: "Baloo 2", "Comic Sans MS", system-ui, sans-serif;
         color: var(--ink);
         background: linear-gradient(180deg, var(--sky-top), var(--sky-bottom));
         overflow: hidden;
-        touch-action: manipulation;
+        touch-action: none;
         user-select: none;
         -webkit-user-select: none;
         -webkit-touch-callout: none;
@@ -144,10 +144,12 @@
       /* animals */
       #panel-animals { display: none; flex-direction: column; gap: 10px; }
       #panel-animals.active { display: flex; }
-      .animals-grid {
-        flex: 1; min-height: 0; display: grid; gap: 14px;
-        grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr);
-      }
+      /* O JS decide quantos botões cabem (ver fitButtons) e define --cell,
+         o lado menor de cada botão; tudo dentro do botão escala com ele. */
+      .animals-grid, .shapes-grid { display: flex; flex-direction: column; gap: 14px; }
+      .animals-grid { flex: 1; min-height: 0; }
+      .button-row { flex: 1; min-height: 0; display: flex; gap: inherit; }
+      .button-row > * { flex: 1; min-width: 0; }
       .animals-grid.page-in { animation: pagein 0.35s ease; }
       @keyframes pagein {
         from { transform: translateX(28px); opacity: 0.25; }
@@ -171,9 +173,7 @@
         transition: transform 0.2s ease, background 0.2s ease;
       }
       .pager-dot.active { background: var(--nav-active); transform: scale(1.35); }
-      @media (min-width: 560px) and (orientation: landscape) {
-        .animals-grid { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); }
-      }
+      .pager[hidden] { display: none; }
       .animal {
         border: none; cursor: pointer; border-radius: 28px;
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
@@ -181,8 +181,8 @@
         font-family: inherit; color: var(--ink);
         padding: 6px;
       }
-      .animal .face { font-size: clamp(58px, 17vw, 92px); line-height: 1.1; display: block; }
-      .animal .name { font-size: clamp(20px, 5.5vw, 26px); font-weight: 800; line-height: 1; }
+      .animal .face { font-size: calc(var(--cell) * 0.52); line-height: 1.1; display: block; }
+      .animal .name { font-size: clamp(20px, calc(var(--cell) * 0.15), 44px); font-weight: 800; line-height: 1; }
       .animal.bounce .face { animation: jump 0.65s ease; }
       .animal.bounce { animation: squash 0.65s ease; }
       @keyframes jump {
@@ -244,19 +244,16 @@
       }
 
       /* shapes */
-      .shapes-grid {
-        height: 100%; display: grid; gap: 14px;
-        grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
-      }
+      .shapes-grid { height: 100%; }
       .shape-card {
         border: none; cursor: pointer; border-radius: 28px; background: var(--panel);
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
         box-shadow: 0 6px 0 var(--card-shadow), 0 12px 22px var(--card-shadow);
         font-family: inherit; color: var(--ink); padding: 10px;
       }
-      .shape-card svg { width: clamp(84px, 26vw, 130px); height: clamp(84px, 26vw, 130px); }
+      .shape-card svg { width: calc(var(--cell) * 0.6); height: calc(var(--cell) * 0.6); }
       .shape-card svg * { transition: fill 0.35s ease; }
-      .shape-card .name { font-size: clamp(20px, 5.5vw, 26px); font-weight: 800; line-height: 1; }
+      .shape-card .name { font-size: clamp(20px, calc(var(--cell) * 0.13), 44px); font-weight: 800; line-height: 1; }
       .shape-card.spin svg { animation: spinpop 0.7s ease; }
       @keyframes spinpop {
         0% { transform: scale(1) rotate(0deg); }
@@ -270,14 +267,14 @@
       #panel-music.active { display: flex; }
       .keys { flex: 1; min-height: 0; display: flex; gap: 8px; }
       .key {
-        flex: 1; border: none; cursor: pointer; border-radius: 22px;
+        flex: 1; min-width: 0; border: none; cursor: pointer; border-radius: 22px;
         display: flex; flex-direction: column; align-items: center; justify-content: space-between;
         padding: 18px 2px 14px; font-family: inherit; color: #fff;
         box-shadow: 0 7px 0 rgba(0,0,0,0.18), inset 0 -14px 24px rgba(0,0,0,0.14), inset 0 10px 18px rgba(255,255,255,0.35);
         transition: transform 0.08s ease, filter 0.12s ease;
       }
-      .key .face { font-size: clamp(30px, 9vw, 46px); line-height: 1; }
-      .key .note { font-size: clamp(16px, 4.6vw, 21px); font-weight: 800; text-shadow: 0 2px 3px rgba(0,0,0,0.25); }
+      .key .face { font-size: clamp(30px, calc(var(--cell) * 0.6), 92px); line-height: 1; }
+      .key .note { font-size: clamp(16px, calc(var(--cell) * 0.3), 40px); font-weight: 800; text-shadow: 0 2px 3px rgba(0,0,0,0.25); }
       .key.playing { transform: translateY(6px) scale(0.97); filter: brightness(1.22) saturate(1.2); }
       .key.playing .face { animation: jump 0.5s ease; }
       .song-btn {
@@ -317,6 +314,45 @@
       .nav-btn .label { font-size: 16px; font-weight: 800; line-height: 1.1; }
       .nav-btn.active { background: var(--nav-active); color: #5b4400; transform: translateY(-4px); box-shadow: 0 6px 16px var(--card-shadow); }
       .nav-btn.active .icon { animation: jump 0.6s ease; }
+
+      /* ---------- tablets ---------- */
+      @media (min-width: 600px) and (min-height: 500px) {
+        .app { max-width: 1400px; }
+        header { gap: 14px; padding: 16px 28px 6px; }
+        .hello h1 { font-size: 42px; }
+        .hello p { font-size: 20px; }
+        .sound-btn { width: 64px; height: 64px; font-size: 32px; }
+        .panel { padding: 14px 28px 20px; }
+        .animals-grid, .shapes-grid { gap: 20px; }
+        .pager { gap: 28px; }
+        .pager-btn { width: 112px; height: 72px; font-size: 36px; }
+        .keys { gap: 14px; }
+        .song-btn { min-height: 72px; font-size: 26px; }
+        .balloon { bottom: -245px; width: 156px; height: 225px; }
+        .balloon .body { width: 144px; height: 174px; }
+        .balloon .string { height: 51px; }
+        .score-pill { left: 28px; font-size: 32px; }
+        .hint { right: 28px; font-size: 20px; }
+        nav { gap: 14px; padding-left: 28px; padding-right: 28px; }
+        .nav-btn { min-height: 92px; }
+        .nav-btn .icon { font-size: 46px; }
+        .nav-btn .label { font-size: 21px; }
+      }
+      /* tablets pequenos deitados: a altura é pouca, por isso encolhe a moldura */
+      @media (min-width: 600px) and (min-height: 500px) and (max-height: 640px) {
+        header { padding: 8px 24px 2px; }
+        .hello h1 { font-size: 32px; }
+        .hello p { display: none; }
+        .sound-btn { width: 52px; height: 52px; font-size: 26px; }
+        .panel { padding: 8px 24px 14px; }
+        .animals-grid, .shapes-grid { gap: 14px; }
+        .pager-btn { height: 58px; }
+        .song-btn { min-height: 58px; font-size: 22px; }
+        nav { padding-top: 6px; }
+        .nav-btn { min-height: 72px; padding: 4px 2px; }
+        .nav-btn .icon { font-size: 34px; }
+        .nav-btn .label { font-size: 17px; }
+      }
 
       /* ---------- exportar código (para os pais) ---------- */
       .export-btn {
@@ -397,13 +433,9 @@
         <!-- Animais -->
         <section class="panel active" id="panel-animals" aria-label="Animais">
           <div class="animals-grid page-in" id="animalsGrid"></div>
-          <div class="pager">
+          <div class="pager" id="animalsPager">
             <button class="pager-btn" id="animalsPrev" aria-label="Animais anteriores">◀</button>
-            <div class="pager-dots" aria-hidden="true">
-              <span class="pager-dot active"></span>
-              <span class="pager-dot"></span>
-              <span class="pager-dot"></span>
-            </div>
+            <div class="pager-dots" id="pagerDots" aria-hidden="true"></div>
             <button class="pager-btn" id="animalsNext" aria-label="Mais animais">▶</button>
           </div>
         </section>
@@ -461,18 +493,23 @@
   var totalTaps = 0;
   var greeted = false;
   var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var AC = window.AudioContext || window.webkitAudioContext;
+  function createAudio() {
+    if (audioCtx || !AC) return;
+    audioCtx = new AC();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.5;
+    masterGain.connect(audioCtx.destination);
+    preloadAnimalSounds();
+    preloadVoiceClips();
+  }
+  function audioLocked() {
+    return !!AC && (!audioCtx || audioCtx.state !== "running");
+  }
   function ensureAudio() {
     try {
-      if (!audioCtx) {
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        audioCtx = new AC();
-        masterGain = audioCtx.createGain();
-        masterGain.gain.value = 0.5;
-        masterGain.connect(audioCtx.destination);
-        preloadAnimalSounds();
-        preloadVoiceClips();
-      }
+      createAudio();
+      if (!audioCtx) return;
       if (audioCtx.state === "suspended" || audioCtx.state === "interrupted") {
         var p = audioCtx.resume();
         if (p && p.catch) p.catch(function () {});
@@ -790,12 +827,82 @@
     var lastPointer = 0;
     el.addEventListener("pointerdown", function (ev) {
       lastPointer = Date.now();
-      fn(ev);
+      if (ev.pointerType === "mouse" || !audioLocked()) {
+        fn(ev);
+        return;
+      }
+      // Os browsers só desbloqueiam o som quando o dedo levanta: enquanto o
+      // som estiver bloqueado, o toque espera por esse momento.
+      function release(up) {
+        if (up.pointerId !== ev.pointerId) return;
+        window.removeEventListener("pointerup", release);
+        window.removeEventListener("pointercancel", release);
+        if (up.type === "pointerup") fn(ev);
+      }
+      window.addEventListener("pointerup", release);
+      window.addEventListener("pointercancel", release);
+    });
+    el.addEventListener("pointerup", function () {
+      lastPointer = Date.now();
     });
     el.addEventListener("click", function (ev) {
       if (Date.now() - lastPointer < 700) return;
       fn(ev);
     });
+  }
+  // Maior área = mais botões. Lado mínimo de cada botão, em px: abaixo disto
+  // são pequenos demais para uma criança de 2 anos acertar.
+  var MIN_CELL = {
+    animals: 150,
+    shapes: 200,
+    keys: 80
+  };
+  function px(el, prop) {
+    return parseFloat(getComputedStyle(el)[prop]) || 0;
+  }
+  // Área útil de um painel. Mede a partir do stage porque um painel escondido não tem tamanho.
+  function panelArea(panel) {
+    return {
+      w: stage.clientWidth - px(panel, "paddingLeft") - px(panel, "paddingRight"),
+      h: stage.clientHeight - px(panel, "paddingTop") - px(panel, "paddingBottom")
+    };
+  }
+  // A divisão em linhas e colunas que deixa `count` botões o maior possível.
+  function bestGrid(count, w, h, gap) {
+    var best = null;
+    for (var cols = 1; cols <= count; cols++) {
+      var rows = Math.ceil(count / cols);
+      var cell = Math.min((w - gap * (cols - 1)) / cols, (h - gap * (rows - 1)) / rows);
+      if (!best || cell > best.cell) best = {
+        count: count,
+        rows: rows,
+        cell: cell
+      };
+    }
+    return best;
+  }
+  // O maior número de botões que respeita o mínimo; `counts` vai do maior para o menor.
+  function fitButtons(counts, minCell, gridFor) {
+    var grid;
+    for (var i = 0; i < counts.length; i++) {
+      grid = gridFor(counts[i]);
+      if (grid.cell >= minCell) break;
+    }
+    return grid;
+  }
+  function fillRows(el, buttons, rows) {
+    el.innerHTML = "";
+    var next = 0;
+    for (var r = 0; r < rows; r++) {
+      var row = document.createElement("div");
+      row.className = "button-row";
+      var end = next + Math.ceil((buttons.length - next) / (rows - r));
+      while (next < end) row.appendChild(buttons[next++]);
+      el.appendChild(row);
+    }
+  }
+  function setCell(el, cell) {
+    el.style.setProperty("--cell", Math.max(0, Math.floor(cell)) + "px");
   }
   var animalKeys = ["cao", "gato", "vaca", "pato", "porco", "sapo", "cavalo", "ovelha", "galo", "pinto", "abelha", "leao", "elefante", "macaco", "tigre", "coruja", "baleia", "golfinho"];
   var animalBuffers = {};
@@ -948,33 +1055,57 @@
     key: "golfinho"
   }];
   var animalsGrid = document.getElementById("animalsGrid");
-  var animalsPerPage = 6;
-  var animalPages = Math.ceil(animals.length / animalsPerPage);
+  var animalsPager = document.getElementById("animalsPager");
+  var pagerDots = document.getElementById("pagerDots");
+  // Páginas sempre cheias: todos os animais numa página, ou em duas, ou em três…
+  var animalCounts = [];
+  for (var pages = 1; pages === 1 || Math.ceil(animals.length / pages) >= 6; pages++) {
+    animalCounts.push(Math.ceil(animals.length / pages));
+  }
+  var animalsPerPage = 0;
+  var animalPages = 1;
   var animalPage = 0;
-  function renderAnimals() {
-    animalsGrid.innerHTML = "";
-    var start = animalPage * animalsPerPage;
-    animals.slice(start, start + animalsPerPage).forEach(function (a, i) {
-      var btn = document.createElement("button");
-      btn.className = "animal";
-      btn.style.background = "var(--card-" + ((start + i) % 6 + 1) + ")";
-      btn.setAttribute("aria-label", a.name);
-      btn.innerHTML = '<span class="face">' + a.emoji + '</span><span class="name">' + a.name + "</span>";
-      onTap(btn, function () {
-        btn.classList.remove("bounce");
-        void btn.offsetWidth;
-        btn.classList.add("bounce");
-        var c = centerOf(btn);
-        burst(c.x, c.y, 9);
-        registerTap(true);
-        ensureAudio();
-        stopAnimalSound();
-        speakThen("animal-" + a.key, a.name + "!", function () {
-          playAnimalSound(a.key);
-        });
+  var animalButtons = animals.map(function (a, i) {
+    var btn = document.createElement("button");
+    btn.className = "animal";
+    btn.style.background = "var(--card-" + (i % 6 + 1) + ")";
+    btn.setAttribute("aria-label", a.name);
+    btn.innerHTML = '<span class="face">' + a.emoji + '</span><span class="name">' + a.name + "</span>";
+    onTap(btn, function () {
+      btn.classList.remove("bounce");
+      void btn.offsetWidth;
+      btn.classList.add("bounce");
+      var c = centerOf(btn);
+      burst(c.x, c.y, 9);
+      registerTap(true);
+      ensureAudio();
+      stopAnimalSound();
+      speakThen("animal-" + a.key, a.name + "!", function () {
+        playAnimalSound(a.key);
       });
-      animalsGrid.appendChild(btn);
     });
+    return btn;
+  });
+  function layoutAnimals() {
+    var area = panelArea(panels.animals);
+    var gap = px(animalsGrid, "rowGap");
+    var pagerH = px(document.getElementById("animalsNext"), "height") + px(panels.animals, "rowGap");
+    var grid = fitButtons(animalCounts, MIN_CELL.animals, function (count) {
+      return bestGrid(count, area.w, area.h - (count < animals.length ? pagerH : 0), gap);
+    });
+    var firstShown = animalPage * animalsPerPage;
+    animalsPerPage = grid.count;
+    animalPages = Math.ceil(animals.length / animalsPerPage);
+    animalPage = Math.floor(firstShown / animalsPerPage);
+    animalsPager.hidden = animalPages === 1;
+    pagerDots.innerHTML = new Array(animalPages + 1).join('<span class="pager-dot"></span>');
+    setCell(animalsGrid, grid.cell);
+    animalsGrid.dataset.rows = grid.rows;
+    renderAnimals();
+  }
+  function renderAnimals() {
+    var start = animalPage * animalsPerPage;
+    fillRows(animalsGrid, animalButtons.slice(start, start + animalsPerPage), Number(animalsGrid.dataset.rows));
     document.querySelectorAll(".pager-dot").forEach(function (dot, i) {
       dot.classList.toggle("active", i === animalPage);
     });
@@ -997,37 +1128,37 @@
   onTap(document.getElementById("animalsNext"), function () {
     flipAnimals(1);
   });
-  renderAnimals();
   var balloonColors = ["#ef476f", "#ffd166", "#06d6a0", "#118ab2", "#9b5de5", "#f78c6b", "#ff8fab"];
   var balloonField = document.getElementById("balloonField");
   var scorePill = document.getElementById("scorePill");
   var popped = 0;
   var balloonsActive = false;
-  var spawnTimer = null;
-  function spawnBalloon() {
-    if (!balloonsActive) return;
+  var balloonRound = 0;
+  function spawnBalloon(round) {
+    if (!balloonsActive || round !== balloonRound) return;
     var color = balloonColors[Math.floor(Math.random() * balloonColors.length)];
     var b = document.createElement("button");
     b.className = "balloon";
     b.setAttribute("aria-label", "Balão");
     var fieldW = balloonField.clientWidth || 360;
-    var left = 8 + Math.random() * Math.max(40, fieldW - 120);
-    b.style.left = left + "px";
     b.innerHTML = '<div class="body" style="background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.85), ' + color + ' 55%)"></div>' + '<div class="knot" style="border-bottom-color:' + color + '"></div>' + '<div class="string"></div>';
     balloonField.appendChild(b);
+    b.style.left = 8 + Math.random() * Math.max(40, fieldW - b.offsetWidth - 16) + "px";
     var fieldH = balloonField.clientHeight || 600;
-    var duration = reducedMotion ? 16000 : 9500 + Math.random() * 4500;
+    var travel = fieldH + 2 * b.offsetHeight + 40;
+    // mesma velocidade em qualquer ecrã: 930px é o percurso num telemóvel
+    var duration = (reducedMotion ? 16000 : 9500 + Math.random() * 4500) * Math.max(1, travel / 930);
     var rise = b.animate([{
       transform: "translateY(0)"
     }, {
-      transform: "translateY(-" + (fieldH + 340) + "px)"
+      transform: "translateY(-" + travel + "px)"
     }], {
       duration: duration,
       easing: "linear"
     });
     rise.onfinish = function () {
       b.remove();
-      if (balloonsActive) spawnBalloon();
+      spawnBalloon(round);
     };
     onTap(b, function (ev) {
       if (ev.preventDefault) ev.preventDefault();
@@ -1047,23 +1178,23 @@
       if (!registerTap() && popped % 5 === 0) {
         speakClip(popped <= 50 ? "baloes-" + popped : null, popped + " balões! Boa!");
       }
-      setTimeout(spawnBalloon, 350);
+      setTimeout(function () {
+        spawnBalloon(round);
+      }, 350);
     });
   }
   function startBalloons() {
     balloonsActive = true;
-    for (var i = 0; i < 5; i++) {
-      (function (i) {
-        setTimeout(spawnBalloon, i * 650);
-      })(i);
+    var round = ++balloonRound;
+    var count = Math.min(12, Math.max(5, Math.round(balloonField.clientWidth * balloonField.clientHeight / 75000)));
+    for (var i = 0; i < count; i++) {
+      setTimeout(function () {
+        spawnBalloon(round);
+      }, i * 650);
     }
   }
   function stopBalloons() {
     balloonsActive = false;
-    if (spawnTimer) {
-      clearTimeout(spawnTimer);
-      spawnTimer = null;
-    }
     balloonField.innerHTML = "";
   }
   var shapeColors = [{
@@ -1106,40 +1237,38 @@
     key: "circulo",
     name: "Círculo",
     gender: "m",
-    colorIdx: 0,
     freq: 440,
     svg: '<circle cx="50" cy="50" r="42"/>'
   }, {
     key: "quadrado",
     name: "Quadrado",
     gender: "m",
-    colorIdx: 1,
     freq: 523.25,
     svg: '<rect x="12" y="12" width="76" height="76" rx="10"/>'
   }, {
     key: "triangulo",
     name: "Triângulo",
     gender: "m",
-    colorIdx: 2,
     freq: 587.33,
     svg: '<path d="M50 8 L92 86 L8 86 Z" stroke-linejoin="round"/>'
   }, {
     key: "estrela",
     name: "Estrela",
     gender: "f",
-    colorIdx: 3,
     freq: 659.25,
     svg: '<path d="M50 4 L62 37 L97 38 L69 59 L79 93 L50 72 L21 93 L31 59 L3 38 L38 37 Z" stroke-linejoin="round"/>'
   }];
   var shapesGrid = document.getElementById("shapesGrid");
-  shapes.forEach(function (s) {
+  // Cada repetição das 4 formas começa noutra cor, para não haver dois botões iguais.
+  var shapeButtons = shapes.concat(shapes, shapes).map(function (s, i) {
+    var colorIdx = i % shapeColors.length;
     var btn = document.createElement("button");
     btn.className = "shape-card";
     btn.setAttribute("aria-label", s.name);
-    btn.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="' + shapeColors[s.colorIdx].hex + '">' + s.svg + "</g></svg>" + '<span class="name">' + s.name + "</span>";
+    btn.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="' + shapeColors[colorIdx].hex + '">' + s.svg + "</g></svg>" + '<span class="name">' + s.name + "</span>";
     onTap(btn, function () {
-      s.colorIdx = (s.colorIdx + 1) % shapeColors.length;
-      var col = shapeColors[s.colorIdx];
+      colorIdx = (colorIdx + 1) % shapeColors.length;
+      var col = shapeColors[colorIdx];
       btn.querySelector("g").setAttribute("fill", col.hex);
       btn.classList.remove("spin");
       void btn.offsetWidth;
@@ -1152,8 +1281,17 @@
         speakClip("forma-" + s.key + "-" + col.key, s.name + " " + (s.gender === "f" ? col.f : col.m) + "!");
       }
     });
-    shapesGrid.appendChild(btn);
+    return btn;
   });
+  function layoutShapes() {
+    var area = panelArea(panels.shapes);
+    var gap = px(shapesGrid, "rowGap");
+    var grid = fitButtons([12, 8, 4], MIN_CELL.shapes, function (count) {
+      return bestGrid(count, area.w, area.h, gap);
+    });
+    setCell(shapesGrid, grid.cell);
+    fillRows(shapesGrid, shapeButtons.slice(0, grid.count), grid.rows);
+  }
   var notes = [{
     label: "Dó",
     freq: 261.63,
@@ -1184,6 +1322,36 @@
     freq: 440.0,
     color: "#7b5ea7",
     emoji: "🐷"
+  }, {
+    label: "Si",
+    freq: 493.88,
+    color: "#d6457f",
+    emoji: "🐻"
+  }, {
+    label: "Dó",
+    freq: 523.25,
+    color: "#ef476f",
+    emoji: "🦁"
+  }, {
+    label: "Ré",
+    freq: 587.33,
+    color: "#f3722c",
+    emoji: "🐵"
+  }, {
+    label: "Mi",
+    freq: 659.25,
+    color: "#f4b400",
+    emoji: "🐼"
+  }, {
+    label: "Fá",
+    freq: 698.46,
+    color: "#0aa06e",
+    emoji: "🐰"
+  }, {
+    label: "Sol",
+    freq: 783.99,
+    color: "#118ab2",
+    emoji: "🦊"
   }];
   var keysEl = document.getElementById("keys");
   var keyEls = [];
@@ -1212,9 +1380,24 @@
       playKey(i, false);
       registerTap();
     });
-    keysEl.appendChild(btn);
     keyEls.push(btn);
   });
+  function layoutKeys() {
+    var area = panelArea(panels.music);
+    var gap = px(keysEl, "columnGap");
+    // A canção usa as 6 primeiras notas, por isso nunca há menos do que 6 teclas.
+    var grid = fitButtons([12, 10, 8, 6], MIN_CELL.keys, function (count) {
+      return {
+        count: count,
+        cell: (area.w - gap * (count - 1)) / count
+      };
+    });
+    setCell(keysEl, grid.cell);
+    keysEl.innerHTML = "";
+    keyEls.slice(0, grid.count).forEach(function (el) {
+      keysEl.appendChild(el);
+    });
+  }
   var songBtn = document.getElementById("songBtn");
   var songTimers = [];
   var songPlaying = false;
@@ -1255,6 +1438,12 @@
     shapes: document.getElementById("panel-shapes"),
     music: document.getElementById("panel-music")
   };
+  // Corre logo ao início e sempre que o ecrã roda ou muda de tamanho.
+  new ResizeObserver(function () {
+    layoutAnimals();
+    layoutShapes();
+    layoutKeys();
+  }).observe(stage);
   var greetings = {
     animals: {
       key: "toca-animais",
@@ -1309,7 +1498,7 @@
       chime(523.25);
     }
   });
-  document.addEventListener("pointerdown", function () {
+  document.addEventListener("pointerup", function () {
     ensureAudio();
     if (!greeted) {
       greeted = true;
@@ -1320,6 +1509,9 @@
   }, {
     once: false
   });
+  try {
+    createAudio();
+  } catch (e) {}
   document.addEventListener("contextmenu", function (e) {
     e.preventDefault();
   });
