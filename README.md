@@ -3,12 +3,10 @@
 Jogos de toque para crianças de 2 anos: animais com o nome dito em português e
 o som real a seguir, balões para rebentar, formas e cores, e música.
 
-Funciona em tablet, telemóvel e computador, e instala-se a partir do browser.
+Funciona em tablet, telemóvel e computador, e instala-se a partir do browser:
+**<https://calexandre.github.io/jogo-do-fred/>**
 
 ## Instalar no tablet
-
-O jogo tem de estar alojado num endereço `https://`. Sem isso, o browser mostra
-o jogo mas não o deixa instalar nem jogar sem internet.
 
 - **Android (Chrome):** abre o endereço e mantém premido **📲 Instalar**,
   no topo, durante 2 segundos. Em alternativa: menu ⋮ → Adicionar ao ecrã principal.
@@ -39,6 +37,12 @@ Abrir o ficheiro diretamente (`file://`) não chega: os browsers bloqueiam os so
 - `assets/voice/`: 67 clips de voz gravados (nomes, elogios, contagens)
 - `assets/fonts/`: Baloo 2 (licença OFL)
 - `assets/icons/`: ícones da app, gerados a partir de `icon.svg`
+
+## Publicar
+
+Cada push para `main` publica o jogo no GitHub Pages. Se o alojares noutro sítio,
+tem de ser num endereço `https://`: sem isso não dá para instalar nem jogar sem
+internet.
 
 ## Quantos botões aparecem
 

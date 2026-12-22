@@ -24,6 +24,10 @@ Learned from watching the child play. Do not break them.
 - **Button counts** come from `fitButtons` and `MIN_CELL`, not from media queries. Size the contents of a button with `--cell`.
 - **Speech** plays recorded clips from `assets/voice/`. A new spoken line needs a clip; without one it falls back to the device's own voice.
 
+## Publishing
+
+Every push to `main` deploys to <https://calexandre.github.io/jogo-do-fred/> (`.github/workflows/pages.yml`). The workflow copies a fixed list of files, so add new top-level files there too. The repo and the site are public: keep the family's personal details out of both.
+
 ## Agent skills
 
 ### Issue tracker
