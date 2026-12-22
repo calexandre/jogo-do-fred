@@ -1,28 +1,50 @@
 # Jogo do Fred
 
-Jogo de toques para o Fred: animais com o nome dito em português e o som
-real a seguir, balões para rebentar, formas e cores, e música.
+Jogos de toque para crianças de 2 anos: animais com o nome dito em português e
+o som real a seguir, balões para rebentar, formas e cores, e música.
 
-## Como correr
+Funciona em tablet, telemóvel e computador, e instala-se a partir do browser.
 
-Serve esta pasta com qualquer servidor estático e abre o `index.html`:
+## Instalar no tablet
+
+O jogo tem de estar alojado num endereço `https://`. Sem isso, o browser mostra
+o jogo mas não o deixa instalar nem jogar sem internet.
+
+- **Android (Chrome):** abre o endereço e toca em **📲 Instalar**, no topo.
+- **iPad (Safari):** abre o endereço, toca em **📲 Instalar** e segue os três
+  passos: Partilhar → Adicionar ao ecrã principal → Adicionar.
+
+Na primeira vez deixa o jogo aberto uns segundos com internet, para guardar os
+sons. Depois disso funciona sem rede, e atualiza-se sozinho quando há rede.
+
+Para a criança não sair do jogo, usa **Fixar apps** no Android ou **Acesso
+guiado** no iPad.
+
+## Correr no computador
 
 ```sh
 python3 -m http.server 8000
 # depois abre http://localhost:8000
 ```
 
-Também funciona tal e qual no GitHub Pages. Abrir o ficheiro diretamente
-(`file://`) mostra o jogo, mas alguns browsers bloqueiam o carregamento
-dos MP3s nesse modo.
+Abrir o ficheiro diretamente (`file://`) não chega: os browsers bloqueiam os sons.
 
 ## Estrutura
 
-- `index.html` — o jogo completo (HTML, CSS e JS num só ficheiro)
-- `assets/sounds/` — 18 sons reais de animais (gravações PD/CC0)
-- `assets/voice/` — 67 clips de voz gravados (nomes, elogios, contagens)
+- `index.html`: o jogo completo (HTML, CSS e JS num só ficheiro, sem build)
+- `sw.js`: faz o jogo abrir sem internet
+- `manifest.webmanifest`: nome, ícones e ecrã inteiro da app instalada
+- `assets/sounds/`: 18 sons reais de animais (gravações PD/CC0)
+- `assets/voice/`: 67 clips de voz gravados (nomes, elogios, contagens)
+- `assets/fonts/`: Baloo 2 (licença OFL)
+- `assets/icons/`: ícones da app, gerados a partir de `icon.svg`
 
-## Exportar outra vez
+## Quantos botões aparecem
 
-No jogo, mantém premido o botão ⬇️ no topo durante 2 segundos: a página
-gera um ZIP novo com o código e todos os sons.
+Quanto maior o ecrã, mais botões. `MIN_CELL`, no `index.html`, define o tamanho
+mínimo de cada botão: aumenta-o para ter menos botões e maiores.
+
+## Exportar
+
+No jogo, mantém premido o botão ⬇️ no topo durante 2 segundos: a página gera um
+ZIP com o código e todos os sons.

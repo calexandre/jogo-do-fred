@@ -4,12 +4,23 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
     <meta name="color-scheme" content="light dark">
-    <link rel="icon" href="data:,">
+    <meta name="theme-color" content="#8fdcff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#16224a" media="(prefers-color-scheme: dark)">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Fred">
     <title>Jogo do Fred</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&amp;display=swap" rel="stylesheet">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="assets/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
     <style>
+      @font-face {
+        font-family: "Baloo 2";
+        src: url("assets/fonts/baloo2-latin.woff2") format("woff2");
+        font-weight: 500 800;
+        font-display: swap;
+      }
       button { min-height: 2rem; }
       body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
     </style>
@@ -76,7 +87,7 @@
       .app {
         position: relative;
         height: 100dvh;
-        max-width: 640px;
+        max-width: 1400px;
         margin: 0 auto;
         display: flex;
         flex-direction: column;
@@ -115,6 +126,7 @@
         position: relative; z-index: 3;
         display: flex; align-items: center; gap: 10px;
         padding: 12px 16px 4px;
+        margin-top: env(safe-area-inset-top, 0px);
       }
       .hello { flex: 1; min-width: 0; }
       .hello h1 {
@@ -135,6 +147,14 @@
         display: grid; place-items: center;
       }
       .sound-btn:active { transform: scale(0.92); }
+      .install-btn {
+        flex: none; height: 52px; padding: 0 14px; border-radius: 999px;
+        border: none; background: var(--nav-active); color: #5b4400; cursor: pointer;
+        font-family: inherit; font-size: 18px; font-weight: 800;
+        box-shadow: 0 4px 14px var(--card-shadow);
+      }
+      .install-btn[hidden] { display: none; }
+      @media (max-width: 599px) { .install-btn .label { display: none; } }
 
       /* ---------- stage ---------- */
       .stage { position: relative; z-index: 2; flex: 1; min-height: 0; }
@@ -316,8 +336,7 @@
       .nav-btn.active .icon { animation: jump 0.6s ease; }
 
       /* ---------- tablets ---------- */
-      @media (min-width: 600px) and (min-height: 500px) {
-        .app { max-width: 1400px; }
+      @media (min-width: 600px) and (min-height: 641px) {
         header { gap: 14px; padding: 16px 28px 6px; }
         .hello h1 { font-size: 42px; }
         .hello p { font-size: 20px; }
@@ -338,20 +357,14 @@
         .nav-btn .icon { font-size: 46px; }
         .nav-btn .label { font-size: 21px; }
       }
-      /* tablets pequenos deitados: a altura é pouca, por isso encolhe a moldura */
-      @media (min-width: 600px) and (min-height: 500px) and (max-height: 640px) {
+      /* deitado e com pouca altura (tablet de 8" no browser): poupa na moldura */
+      @media (min-width: 600px) and (max-height: 640px) {
         header { padding: 8px 24px 2px; }
-        .hello h1 { font-size: 32px; }
         .hello p { display: none; }
-        .sound-btn { width: 52px; height: 52px; font-size: 26px; }
         .panel { padding: 8px 24px 14px; }
-        .animals-grid, .shapes-grid { gap: 14px; }
-        .pager-btn { height: 58px; }
-        .song-btn { min-height: 58px; font-size: 22px; }
-        nav { padding-top: 6px; }
-        .nav-btn { min-height: 72px; padding: 4px 2px; }
-        .nav-btn .icon { font-size: 34px; }
-        .nav-btn .label { font-size: 17px; }
+        .keys { gap: 14px; }
+        nav { gap: 14px; padding-left: 24px; padding-right: 24px; padding-top: 6px; }
+        .nav-btn { padding: 4px 2px; }
       }
 
       /* ---------- exportar código (para os pais) ---------- */
@@ -380,6 +393,7 @@
         font-family: inherit;
       }
       .export-card h2 { margin: 0 0 8px; font-size: 26px; font-weight: 800; line-height: 1.1; }
+      .export-card ol { margin: 0 0 18px; padding-left: 24px; font-size: 18px; font-weight: 700; line-height: 1.6; }
       .export-card p { margin: 0 0 14px; font-size: 16px; font-weight: 700; color: var(--ink-soft); line-height: 1.45; }
       .export-track {
         height: 12px; border-radius: 999px; overflow: hidden;
@@ -425,6 +439,7 @@
           <h1>Olá, Fred! <span class="wave">👋</span></h1>
           <p>Toca para brincar 🎉</p>
         </div>
+        <button class="install-btn" id="installBtn" aria-label="Instalar o jogo" hidden>📲 <span class="label">Instalar</span></button>
         <button class="export-btn" id="exportBtn" aria-label="Exportar o código do jogo (manter premido 2 segundos)" title="Manter premido para exportar o código">⬇️</button>
         <button class="sound-btn" id="soundBtn" aria-label="Ligar ou desligar o som">🔊</button>
       </header>
@@ -465,6 +480,21 @@
         <button class="nav-btn" data-mode="shapes"><span class="icon">⭐</span><span class="label">Formas</span></button>
         <button class="nav-btn" data-mode="music"><span class="icon">🎵</span><span class="label">Música</span></button>
       </nav>
+    </div>
+
+    <!-- iPad e iPhone: o browser não deixa instalar por código, só explicar como se faz -->
+    <div class="export-overlay" id="installOverlay" hidden>
+      <div class="export-card" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+        <h2 id="installTitle">Instalar o jogo 📲</h2>
+        <ol>
+          <li>Toca em <b>Partilhar</b> (o quadrado com a seta para cima)</li>
+          <li>Escolhe <b>Adicionar ao ecrã principal</b></li>
+          <li>Toca em <b>Adicionar</b></li>
+        </ol>
+        <div class="export-actions">
+          <button class="export-secondary" id="installCloseBtn">Fechar</button>
+        </div>
+      </div>
     </div>
 
     <!-- Exportar código: só aparece com press-and-hold no botão ⬇️ -->
@@ -1518,6 +1548,55 @@
   document.addEventListener("gesturestart", function (e) {
     e.preventDefault();
   });
+  // Todos os ficheiros do jogo além do index.html: é o que fica guardado para
+  // jogar sem internet e o que vai no ZIP exportado.
+  function gameFiles() {
+    return ["README.md", "manifest.webmanifest", "sw.js", "assets/fonts/baloo2-latin.woff2", "assets/fonts/OFL.txt", "assets/icons/icon.svg", "assets/icons/icon-192.png", "assets/icons/icon-512.png", "assets/icons/apple-touch-icon.png"].concat(animalKeys.map(function (key) {
+      return "assets/sounds/" + key + ".mp3";
+    }), voiceKeys.map(function (key) {
+      return "assets/voice/" + key + ".mp3";
+    }));
+  }
+  // Os service workers só existem em https:// ou localhost.
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").then(function () {
+      return caches.open("jogo-do-fred"); // o mesmo nome que em sw.js
+    }).then(function (cache) {
+      return Promise.all(gameFiles().map(function (path) {
+        return cache.match(path).then(function (hit) {
+          return hit || cache.add(path);
+        }).catch(function () {}); // fica para a próxima vez que o jogo abrir
+      }));
+    }).catch(function () {});
+  }
+  var installBtn = document.getElementById("installBtn");
+  var installOverlay = document.getElementById("installOverlay");
+  var installPrompt = null;
+  // navigator.standalone só existe no iPad/iPhone (e no Mac, que não tem toque)
+  var appleTouch = "standalone" in navigator && navigator.maxTouchPoints > 1;
+  installBtn.hidden = !appleTouch || navigator.standalone;
+  window.addEventListener("beforeinstallprompt", function (ev) {
+    ev.preventDefault();
+    installPrompt = ev;
+    installBtn.hidden = false;
+  });
+  window.addEventListener("appinstalled", function () {
+    installPrompt = null;
+    installBtn.hidden = true;
+  });
+  // "click" e não onTap: o browser só aceita prompt() depois de o dedo levantar.
+  installBtn.addEventListener("click", function () {
+    if (installPrompt) {
+      installPrompt.prompt();
+      installPrompt = null; // cada evento só serve para um pedido
+      installBtn.hidden = true;
+    } else {
+      installOverlay.hidden = false;
+    }
+  });
+  document.getElementById("installCloseBtn").addEventListener("click", function () {
+    installOverlay.hidden = true;
+  });
   var exportBtn = document.getElementById("exportBtn");
   var exportOverlay = document.getElementById("exportOverlay");
   var exportStatus = document.getElementById("exportStatus");
@@ -1536,13 +1615,8 @@
     return bytes;
   }
   function cleanGameDocument(doc) {
-    doc.querySelectorAll("base, script[src], .particle").forEach(function (el) {
+    doc.querySelectorAll(".particle").forEach(function (el) {
       el.remove();
-    });
-    doc.querySelectorAll("link[href]").forEach(function (el) {
-      var href = el.getAttribute("href") || "";
-      var keep = href.indexOf("https://fonts.googleapis.com") === 0 || href.indexOf("https://fonts.gstatic.com") === 0 || href.indexOf("data:") === 0;
-      if (!keep) el.remove();
     });
     [doc.documentElement, doc.body, doc.getElementById("app")].forEach(function (el) {
       if (el) el.removeAttribute("style");
@@ -1738,9 +1812,6 @@
       type: "application/zip"
     });
   }
-  function exportReadme() {
-    return ["# Jogo do Fred", "", "Jogo de toques para o Fred: animais com o nome dito em português e o som", "real a seguir, balões para rebentar, formas e cores, e música.", "", "## Como correr", "", "Serve esta pasta com qualquer servidor estático e abre o `index.html`:", "", "```sh", "python3 -m http.server 8000", "# depois abre http://localhost:8000", "```", "", "Também funciona tal e qual no GitHub Pages. Abrir o ficheiro diretamente", "(`file://`) mostra o jogo, mas alguns browsers bloqueiam o carregamento", "dos MP3s nesse modo.", "", "## Estrutura", "", "- `index.html` — o jogo completo (HTML, CSS e JS num só ficheiro)", "- `assets/sounds/` — 18 sons reais de animais (gravações PD/CC0)", "- `assets/voice/` — 67 clips de voz gravados (nomes, elogios, contagens)", "", "## Exportar outra vez", "", "No jogo, mantém premido o botão ⬇️ no topo durante 2 segundos: a página", "gera um ZIP novo com o código e todos os sons.", ""].join("\n");
-  }
   function canShareExportFile() {
     try {
       return !!(exportFile && navigator.share && navigator.canShare && navigator.canShare({
@@ -1753,7 +1824,7 @@
   function showExportReady() {
     var sizeMb = (exportBlob.size / 1048576).toFixed(1).replace(".", ",");
     exportFill.style.width = "100%";
-    exportStatus.textContent = "Pronto: index.html, README.md e 85 sons e vozes (" + sizeMb + " MB). " + "Guarda o ZIP e descompacta-o no teu repositório.";
+    exportStatus.textContent = "Pronto: o jogo completo, com todos os sons e vozes (" + sizeMb + " MB). " + "Guarda o ZIP e descompacta-o no teu repositório.";
     exportShareBtn.textContent = canShareExportFile() ? "Partilhar / guardar ZIP" : "Guardar ZIP";
     exportShareBtn.hidden = false;
     exportDownloadBtn.hidden = !canShareExportFile();
@@ -1769,11 +1840,7 @@
     exportDownloadBtn.hidden = true;
     exportFill.style.width = "0%";
     exportStatus.textContent = "A recolher o código e os sons…";
-    var assetPaths = animalKeys.map(function (key) {
-      return "assets/sounds/" + key + ".mp3";
-    }).concat(voiceKeys.map(function (key) {
-      return "assets/voice/" + key + ".mp3";
-    }));
+    var assetPaths = gameFiles();
     var totalFiles = assetPaths.length + 1;
     getIndexHtmlBytes().then(function (indexBytes) {
       exportFill.style.width = Math.round(100 / totalFiles) + "%";
@@ -1784,9 +1851,6 @@
         var entries = [{
           name: "index.html",
           data: indexBytes
-        }, {
-          name: "README.md",
-          data: encodeText(exportReadme())
         }].concat(assets);
         exportBlob = buildZip(entries);
         try {
