@@ -8,3 +8,4 @@ in the same commit that adds the delivered MP3 to `assets/voice/`.
 
 | File | Text |
 | --- | --- |
+| `assets/voice/animal-rato.mp3` | "Rato!" (the clip Muse delivered on 2026-12-23 was broken: only a vowel is heard, 3 KB; the current file is an edge-tts stand-in) |
