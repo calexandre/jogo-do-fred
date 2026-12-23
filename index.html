@@ -165,16 +165,16 @@
       .panel { position: absolute; inset: 0; padding: 10px 16px 14px; display: none; }
       .panel.active { display: block; }
 
-      /* animals */
-      #panel-animals { display: none; flex-direction: column; gap: 10px; }
-      #panel-animals.active { display: flex; }
+      /* animals and objects */
+      .board-panel { display: none; flex-direction: column; gap: 10px; }
+      .board-panel.active { display: flex; }
       /* O JS decide quantos botões cabem (ver fitButtons) e define --cell,
          o lado menor de cada botão; tudo dentro do botão escala com ele. */
-      .animals-grid, .shapes-grid { display: flex; flex-direction: column; gap: 14px; }
-      .animals-grid { flex: 1; min-height: 0; }
+      .board-grid, .shapes-grid { display: flex; flex-direction: column; gap: 14px; }
+      .board-grid { flex: 1; min-height: 0; }
       .button-row { flex: 1; min-height: 0; display: flex; gap: inherit; }
       .button-row > * { flex: 1; min-width: 0; }
-      .animals-grid.page-in { animation: pagein 0.35s ease; }
+      .board-grid.page-in { animation: pagein 0.35s ease; }
       @keyframes pagein {
         from { transform: translateX(28px); opacity: 0.25; }
         to { transform: translateX(0); opacity: 1; }
@@ -198,17 +198,17 @@
       }
       .pager-dot.active { background: var(--nav-active); transform: scale(1.35); }
       .pager[hidden] { display: none; }
-      .animal {
+      .sound-card {
         border: none; cursor: pointer; border-radius: 28px;
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
         box-shadow: 0 6px 0 var(--card-shadow), 0 12px 22px var(--card-shadow);
         font-family: inherit; color: var(--ink);
         padding: 6px;
       }
-      .animal .face { font-size: calc(var(--cell) * 0.52); line-height: 1.1; display: block; }
-      .animal .name { font-size: clamp(20px, calc(var(--cell) * 0.15), 44px); font-weight: 800; line-height: 1; }
-      .animal.bounce .face { animation: jump 0.65s ease; }
-      .animal.bounce { animation: squash 0.65s ease; }
+      .sound-card .face { font-size: calc(var(--cell) * 0.52); line-height: 1.1; display: block; }
+      .sound-card .name { font-size: clamp(20px, calc(var(--cell) * 0.15), 44px); font-weight: 800; line-height: 1; }
+      .sound-card.bounce .face { animation: jump 0.65s ease; }
+      .sound-card.bounce { animation: squash 0.65s ease; }
       @keyframes jump {
         0% { transform: translateY(0) scale(1); }
         30% { transform: translateY(-26px) scale(1.18) rotate(-6deg); }
@@ -339,6 +339,12 @@
       .nav-btn.active { background: var(--nav-active); color: #5b4400; transform: translateY(-4px); box-shadow: 0 6px 16px var(--card-shadow); }
       .nav-btn.active .icon { animation: jump 0.6s ease; }
 
+      /* telemóveis estreitos: cinco separadores */
+      @media (max-width: 419px) {
+        nav { gap: 2px; padding-left: 6px; padding-right: 6px; }
+        .nav-btn .label { font-size: 14px; }
+      }
+
       /* ---------- tablets ---------- */
       @media (min-width: 600px) and (min-height: 641px) {
         header { gap: 14px; padding: 16px 28px 6px; }
@@ -346,7 +352,7 @@
         .hello p { font-size: 20px; }
         .sound-btn { width: 64px; height: 64px; font-size: 32px; }
         .panel { padding: 14px 28px 20px; }
-        .animals-grid, .shapes-grid { gap: 20px; }
+        .board-grid, .shapes-grid { gap: 20px; }
         .pager { gap: 28px; }
         .pager-btn { width: 112px; height: 72px; font-size: 36px; }
         .keys { gap: 14px; }
@@ -450,12 +456,22 @@
 
       <main class="stage" id="stage">
         <!-- Animais -->
-        <section class="panel active" id="panel-animals" aria-label="Animais">
-          <div class="animals-grid page-in" id="animalsGrid"></div>
-          <div class="pager" id="animalsPager">
-            <button class="pager-btn" id="animalsPrev" aria-label="Animais anteriores">◀</button>
-            <div class="pager-dots" id="pagerDots" aria-hidden="true"></div>
-            <button class="pager-btn" id="animalsNext" aria-label="Mais animais">▶</button>
+        <section class="panel board-panel active" id="panel-animals" aria-label="Animais">
+          <div class="board-grid page-in" id="animalsGrid"></div>
+          <div class="pager">
+            <button class="pager-btn pager-prev" aria-label="Animais anteriores">◀</button>
+            <div class="pager-dots" aria-hidden="true"></div>
+            <button class="pager-btn pager-next" aria-label="Mais animais">▶</button>
+          </div>
+        </section>
+
+        <!-- Objetos -->
+        <section class="panel board-panel" id="panel-objects" aria-label="Objetos">
+          <div class="board-grid" id="objectsGrid"></div>
+          <div class="pager">
+            <button class="pager-btn pager-prev" aria-label="Objetos anteriores">◀</button>
+            <div class="pager-dots" aria-hidden="true"></div>
+            <button class="pager-btn pager-next" aria-label="Mais objetos">▶</button>
           </div>
         </section>
 
@@ -480,6 +496,7 @@
 
       <nav aria-label="Escolher jogo">
         <button class="nav-btn active" data-mode="animals"><span class="icon">🐶</span><span class="label">Animais</span></button>
+        <button class="nav-btn" data-mode="objects"><span class="icon">🚗</span><span class="label">Objetos</span></button>
         <button class="nav-btn" data-mode="balloons"><span class="icon">🎈</span><span class="label">Balões</span></button>
         <button class="nav-btn" data-mode="shapes"><span class="icon">⭐</span><span class="label">Formas</span></button>
         <button class="nav-btn" data-mode="music"><span class="icon">🎵</span><span class="label">Música</span></button>
@@ -534,7 +551,7 @@
     masterGain = audioCtx.createGain();
     masterGain.gain.value = 0.5;
     masterGain.connect(audioCtx.destination);
-    preloadAnimalSounds();
+    preloadItemSounds();
     preloadVoiceClips();
   }
   function ensureAudio() {
@@ -597,7 +614,7 @@
     var scale = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
     tone(scale[step % scale.length], 0.05, 0.4, "triangle", 0.4);
   }
-  var voiceKeys = ["ola", "toca-animais", "animal-cao", "animal-gato", "animal-vaca", "animal-pato", "animal-porco", "animal-sapo", "animal-cavalo", "animal-ovelha", "animal-galo", "animal-pinto", "animal-abelha", "animal-leao", "animal-elefante", "animal-macaco", "animal-tigre", "animal-coruja", "animal-baleia", "animal-golfinho", "animais", "mais-animais", "elogio-1", "elogio-2", "elogio-3", "elogio-4", "rebenta-baloes", "toca-formas", "toca-musica", "forma-circulo-vermelho", "forma-circulo-azul", "forma-circulo-verde", "forma-circulo-amarelo", "forma-circulo-roxo", "forma-circulo-rosa", "forma-circulo-laranja", "forma-quadrado-vermelho", "forma-quadrado-azul", "forma-quadrado-verde", "forma-quadrado-amarelo", "forma-quadrado-roxo", "forma-quadrado-rosa", "forma-quadrado-laranja", "forma-triangulo-vermelho", "forma-triangulo-azul", "forma-triangulo-verde", "forma-triangulo-amarelo", "forma-triangulo-roxo", "forma-triangulo-rosa", "forma-triangulo-laranja", "forma-estrela-vermelho", "forma-estrela-azul", "forma-estrela-verde", "forma-estrela-amarelo", "forma-estrela-roxo", "forma-estrela-rosa", "forma-estrela-laranja", "baloes-5", "baloes-10", "baloes-15", "baloes-20", "baloes-25", "baloes-30", "baloes-35", "baloes-40", "baloes-45", "baloes-50"];
+  var voiceKeys = ["ola", "toca-animais", "animais", "mais-animais", "objetos", "mais-objetos", "toca-objetos", "elogio-1", "elogio-2", "elogio-3", "elogio-4", "rebenta-baloes", "toca-formas", "toca-musica", "forma-circulo-vermelho", "forma-circulo-azul", "forma-circulo-verde", "forma-circulo-amarelo", "forma-circulo-roxo", "forma-circulo-rosa", "forma-circulo-laranja", "forma-quadrado-vermelho", "forma-quadrado-azul", "forma-quadrado-verde", "forma-quadrado-amarelo", "forma-quadrado-roxo", "forma-quadrado-rosa", "forma-quadrado-laranja", "forma-triangulo-vermelho", "forma-triangulo-azul", "forma-triangulo-verde", "forma-triangulo-amarelo", "forma-triangulo-roxo", "forma-triangulo-rosa", "forma-triangulo-laranja", "forma-estrela-vermelho", "forma-estrela-azul", "forma-estrela-verde", "forma-estrela-amarelo", "forma-estrela-roxo", "forma-estrela-rosa", "forma-estrela-laranja", "baloes-5", "baloes-10", "baloes-15", "baloes-20", "baloes-25", "baloes-30", "baloes-35", "baloes-40", "baloes-45", "baloes-50"]; // os nomes dos animais e objetos juntam-se mais abaixo
   var voiceBuffers = {};
   var voiceEl = null;
   var voiceSource = null;
@@ -748,14 +765,14 @@
       fail();
     }
   }
-  var animalToken = 0;
-  var animalTimer = null;
+  var itemToken = 0;
+  var itemTimer = null;
   function speakThen(key, fallbackText, cb) {
     if (!soundOn) return;
-    var token = ++animalToken;
+    var token = ++itemToken;
     speakClip(key, fallbackText, function () {
-      animalTimer = setTimeout(function () {
-        if (token === animalToken) cb();
+      itemTimer = setTimeout(function () {
+        if (token === itemToken) cb();
       }, 150);
     });
   }
@@ -871,7 +888,7 @@
   // Maior área = mais botões. Lado mínimo de cada botão, em px: abaixo disto
   // são pequenos demais para uma criança de 2 anos acertar.
   var MIN_CELL = {
-    animals: 150,
+    cards: 150,
     shapes: 200,
     keys: 80
   };
@@ -922,18 +939,17 @@
   function setCell(el, cell) {
     el.style.setProperty("--cell", Math.max(0, Math.floor(cell)) + "px");
   }
-  var animalKeys = ["cao", "gato", "vaca", "pato", "porco", "sapo", "cavalo", "ovelha", "galo", "pinto", "abelha", "leao", "elefante", "macaco", "tigre", "coruja", "baleia", "golfinho"];
-  var animalBuffers = {};
-  var animalEl = null;
-  var animalSource = null;
-  var animalPreloadStarted = false;
-  function preloadAnimalSounds() {
-    if (animalPreloadStarted || !audioCtx || !window.fetch) return;
-    animalPreloadStarted = true;
+  var soundBuffers = {};
+  var itemEl = null;
+  var itemSource = null;
+  var itemPreloadStarted = false;
+  function preloadItemSounds() {
+    if (itemPreloadStarted || !audioCtx || !window.fetch) return;
+    itemPreloadStarted = true;
     var i = 0;
     function next() {
-      if (i >= animalKeys.length) return;
-      var key = animalKeys[i++];
+      if (i >= soundKeys.length) return;
+      var key = soundKeys[i++];
       fetch("assets/sounds/" + key + ".mp3").then(function (r) {
         return r.arrayBuffer();
       }).then(function (data) {
@@ -943,7 +959,7 @@
         }
         try {
           audioCtx.decodeAudioData(data, function (buffer) {
-            animalBuffers[key] = buffer;
+            soundBuffers[key] = buffer;
             next();
           }, function () {
             next();
@@ -957,44 +973,44 @@
     }
     next();
   }
-  function stopAnimalSound() {
-    animalToken++;
-    if (animalTimer) {
-      clearTimeout(animalTimer);
-      animalTimer = null;
+  function stopItemSound() {
+    itemToken++;
+    if (itemTimer) {
+      clearTimeout(itemTimer);
+      itemTimer = null;
     }
-    if (animalSource) {
+    if (itemSource) {
       try {
-        animalSource.stop();
+        itemSource.stop();
       } catch (e) {}
-      animalSource = null;
+      itemSource = null;
     }
-    if (animalEl && !animalEl.paused) {
+    if (itemEl && !itemEl.paused) {
       try {
-        animalEl.pause();
-        animalEl.currentTime = 0;
+        itemEl.pause();
+        itemEl.currentTime = 0;
       } catch (e) {}
     }
   }
-  function playAnimalSound(key) {
+  function playItemSound(key) {
     if (!soundOn) return;
     try {
-      if (audioCtx && animalBuffers[key]) {
+      if (audioCtx && soundBuffers[key]) {
         var src = audioCtx.createBufferSource();
-        src.buffer = animalBuffers[key];
+        src.buffer = soundBuffers[key];
         var g = audioCtx.createGain();
         g.gain.value = 0.95;
         src.connect(g);
         g.connect(masterGain);
-        animalSource = src;
+        itemSource = src;
         src.onended = function () {
-          if (animalSource === src) animalSource = null;
+          if (itemSource === src) itemSource = null;
         };
         src.start();
       } else {
-        if (!animalEl) animalEl = new Audio();
-        animalEl.src = "assets/sounds/" + key + ".mp3";
-        var p = animalEl.play();
+        if (!itemEl) itemEl = new Audio();
+        itemEl.src = "assets/sounds/" + key + ".mp3";
+        var p = itemEl.play();
         if (p && p.catch) p.catch(function () {});
       }
     } catch (e) {}
@@ -1071,80 +1087,244 @@
     emoji: "🐬",
     name: "Golfinho",
     key: "golfinho"
+  }, {
+    emoji: "🫏",
+    name: "Burro",
+    key: "burro"
+  }, {
+    emoji: "🐐",
+    name: "Cabra",
+    key: "cabra"
+  }, {
+    emoji: "🐔",
+    name: "Galinha",
+    key: "galinha"
+  }, {
+    emoji: "🦃",
+    name: "Peru",
+    key: "peru"
+  }, {
+    emoji: "🐺",
+    name: "Lobo",
+    key: "lobo"
+  }, {
+    emoji: "🐻",
+    name: "Urso",
+    key: "urso"
+  }, {
+    emoji: "🐭",
+    name: "Rato",
+    key: "rato"
+  }, {
+    emoji: "🐍",
+    name: "Cobra",
+    key: "cobra"
+  }, {
+    emoji: "🦗",
+    name: "Grilo",
+    key: "grilo"
+  }, {
+    emoji: "🐦",
+    name: "Pássaro",
+    key: "passaro"
+  }, {
+    emoji: "🦭",
+    name: "Foca",
+    key: "foca"
+  }, {
+    emoji: "🕊️",
+    name: "Pombo",
+    key: "pombo"
   }];
-  var animalsGrid = document.getElementById("animalsGrid");
-  var animalsPager = document.getElementById("animalsPager");
-  var pagerDots = document.getElementById("pagerDots");
-  // Páginas sempre cheias: todos os animais numa página, ou em duas, ou em três…
-  var animalCounts = [];
-  for (var pages = 1; pages === 1 || Math.ceil(animals.length / pages) >= 6; pages++) {
-    animalCounts.push(Math.ceil(animals.length / pages));
-  }
-  var animalsPerPage = 0;
-  var animalPages = 1;
-  var animalPage = 0;
-  var animalButtons = animals.map(function (a, i) {
-    var btn = document.createElement("button");
-    btn.className = "animal";
-    btn.style.background = "var(--card-" + (i % 6 + 1) + ")";
-    btn.setAttribute("aria-label", a.name);
-    btn.innerHTML = '<span class="face">' + a.emoji + '</span><span class="name">' + a.name + "</span>";
-    onTap(btn, function () {
-      btn.classList.remove("bounce");
-      void btn.offsetWidth;
-      btn.classList.add("bounce");
-      var c = centerOf(btn);
-      burst(c.x, c.y, 9);
-      registerTap(true);
-      ensureAudio();
-      stopAnimalSound();
-      speakThen("animal-" + a.key, a.name + "!", function () {
-        playAnimalSound(a.key);
+  var objects = [{
+    emoji: "🚗",
+    name: "Carro",
+    key: "carro"
+  }, {
+    emoji: "🚂",
+    name: "Comboio",
+    key: "comboio"
+  }, {
+    emoji: "✈️",
+    name: "Avião",
+    key: "aviao"
+  }, {
+    emoji: "🚁",
+    name: "Helicóptero",
+    key: "helicoptero"
+  }, {
+    emoji: "🏍️",
+    name: "Mota",
+    key: "mota"
+  }, {
+    emoji: "🚢",
+    name: "Barco",
+    key: "barco"
+  }, {
+    emoji: "🚑",
+    name: "Ambulância",
+    key: "ambulancia"
+  }, {
+    emoji: "🚲",
+    name: "Bicicleta",
+    key: "bicicleta"
+  }, {
+    emoji: "☎️",
+    name: "Telefone",
+    key: "telefone"
+  }, {
+    emoji: "⏰",
+    name: "Relógio",
+    key: "relogio"
+  }, {
+    emoji: "🔔",
+    name: "Sino",
+    key: "sino"
+  }, {
+    emoji: "🥁",
+    name: "Tambor",
+    key: "tambor"
+  }, {
+    emoji: "🎸",
+    name: "Viola",
+    key: "viola"
+  }, {
+    emoji: "🎹",
+    name: "Piano",
+    key: "piano"
+  }, {
+    emoji: "🎺",
+    name: "Trompete",
+    key: "trompete"
+  }, {
+    emoji: "🛎️",
+    name: "Campainha",
+    key: "campainha"
+  }, {
+    emoji: "🔑",
+    name: "Chaves",
+    key: "chaves"
+  }, {
+    emoji: "🚪",
+    name: "Porta",
+    key: "porta"
+  }];
+  var soundKeys = animals.concat(objects).map(function (item) {
+    return item.key;
+  });
+  // Os nomes carregam logo a seguir ao "olá": são o que a criança toca primeiro.
+  [].splice.apply(voiceKeys, [2, 0].concat(animals.map(function (a) {
+    return "animal-" + a.key;
+  }), objects.map(function (o) {
+    return "objeto-" + o.key;
+  })));
+  // Uma grelha paginada de botões que dizem o nome e depois fazem o som.
+  function soundBoard(items, opts) {
+    var panel = document.getElementById("panel-" + opts.id);
+    var gridEl = panel.querySelector(".board-grid");
+    var pager = panel.querySelector(".pager");
+    var dots = panel.querySelector(".pager-dots");
+    var prev = panel.querySelector(".pager-prev");
+    var next = panel.querySelector(".pager-next");
+    // Páginas sempre cheias: todos os botões numa página, ou em duas, ou em três…
+    var counts = [];
+    for (var n = 1; n === 1 || Math.ceil(items.length / n) >= 6; n++) {
+      counts.push(Math.ceil(items.length / n));
+    }
+    var perPage = 0;
+    var pages = 1;
+    var page = 0;
+    var rows = 1;
+    var buttons = items.map(function (item, i) {
+      var btn = document.createElement("button");
+      btn.className = "sound-card";
+      btn.style.background = "var(--card-" + (i % 6 + 1) + ")";
+      btn.setAttribute("aria-label", item.name);
+      btn.innerHTML = '<span class="face">' + item.emoji + '</span><span class="name">' + item.name + "</span>";
+      onTap(btn, function () {
+        btn.classList.remove("bounce");
+        void btn.offsetWidth;
+        btn.classList.add("bounce");
+        var c = centerOf(btn);
+        burst(c.x, c.y, 9);
+        registerTap(true);
+        ensureAudio();
+        stopItemSound();
+        speakThen(opts.voice + item.key, item.name + "!", function () {
+          playItemSound(item.key);
+        });
       });
+      return btn;
     });
-    return btn;
+    function render() {
+      var start = page * perPage;
+      fillRows(gridEl, buttons.slice(start, start + perPage), rows);
+      dots.querySelectorAll(".pager-dot").forEach(function (dot, i) {
+        dot.classList.toggle("active", i === page);
+      });
+      gridEl.classList.remove("page-in");
+      void gridEl.offsetWidth;
+      gridEl.classList.add("page-in");
+    }
+    function flip(dir) {
+      page = (page + dir + pages) % pages;
+      render();
+      ensureAudio();
+      stopItemSound();
+      tone(659.25, 0, 0.22, "triangle", 0.35);
+      tone(880, 0.08, 0.28, "triangle", 0.3);
+      var say = page === 0 ? opts.first : opts.more;
+      speakClip(say.key, say.text);
+    }
+    onTap(prev, function () {
+      flip(-1);
+    });
+    onTap(next, function () {
+      flip(1);
+    });
+    return {
+      layout: function () {
+        var area = panelArea(panel);
+        var gap = px(gridEl, "rowGap");
+        var pagerH = px(next, "height") + px(panel, "rowGap");
+        var grid = fitButtons(counts, MIN_CELL.cards, function (count) {
+          return bestGrid(count, area.w, area.h - (count < items.length ? pagerH : 0), gap);
+        });
+        var firstShown = page * perPage;
+        perPage = grid.count;
+        pages = Math.ceil(items.length / perPage);
+        page = Math.floor(firstShown / perPage);
+        rows = grid.rows;
+        pager.hidden = pages === 1;
+        dots.innerHTML = new Array(pages + 1).join('<span class="pager-dot"></span>');
+        setCell(gridEl, grid.cell);
+        render();
+      }
+    };
+  }
+  var animalBoard = soundBoard(animals, {
+    id: "animals",
+    voice: "animal-",
+    first: {
+      key: "animais",
+      text: "Animais!"
+    },
+    more: {
+      key: "mais-animais",
+      text: "Mais animais!"
+    }
   });
-  function layoutAnimals() {
-    var area = panelArea(panels.animals);
-    var gap = px(animalsGrid, "rowGap");
-    var pagerH = px(document.getElementById("animalsNext"), "height") + px(panels.animals, "rowGap");
-    var grid = fitButtons(animalCounts, MIN_CELL.animals, function (count) {
-      return bestGrid(count, area.w, area.h - (count < animals.length ? pagerH : 0), gap);
-    });
-    var firstShown = animalPage * animalsPerPage;
-    animalsPerPage = grid.count;
-    animalPages = Math.ceil(animals.length / animalsPerPage);
-    animalPage = Math.floor(firstShown / animalsPerPage);
-    animalsPager.hidden = animalPages === 1;
-    pagerDots.innerHTML = new Array(animalPages + 1).join('<span class="pager-dot"></span>');
-    setCell(animalsGrid, grid.cell);
-    animalsGrid.dataset.rows = grid.rows;
-    renderAnimals();
-  }
-  function renderAnimals() {
-    var start = animalPage * animalsPerPage;
-    fillRows(animalsGrid, animalButtons.slice(start, start + animalsPerPage), Number(animalsGrid.dataset.rows));
-    document.querySelectorAll(".pager-dot").forEach(function (dot, i) {
-      dot.classList.toggle("active", i === animalPage);
-    });
-    animalsGrid.classList.remove("page-in");
-    void animalsGrid.offsetWidth;
-    animalsGrid.classList.add("page-in");
-  }
-  function flipAnimals(dir) {
-    animalPage = (animalPage + dir + animalPages) % animalPages;
-    renderAnimals();
-    ensureAudio();
-    stopAnimalSound();
-    tone(659.25, 0, 0.22, "triangle", 0.35);
-    tone(880, 0.08, 0.28, "triangle", 0.3);
-    speakClip(animalPage === 0 ? "animais" : "mais-animais", animalPage === 0 ? "Animais!" : "Mais animais!");
-  }
-  onTap(document.getElementById("animalsPrev"), function () {
-    flipAnimals(-1);
-  });
-  onTap(document.getElementById("animalsNext"), function () {
-    flipAnimals(1);
+  var objectBoard = soundBoard(objects, {
+    id: "objects",
+    voice: "objeto-",
+    first: {
+      key: "objetos",
+      text: "Objetos!"
+    },
+    more: {
+      key: "mais-objetos",
+      text: "Mais objetos!"
+    }
   });
   var balloonColors = ["#ef476f", "#ffd166", "#06d6a0", "#118ab2", "#9b5de5", "#f78c6b", "#ff8fab"];
   var balloonField = document.getElementById("balloonField");
@@ -1452,13 +1632,15 @@
   });
   var panels = {
     animals: document.getElementById("panel-animals"),
+    objects: document.getElementById("panel-objects"),
     balloons: document.getElementById("panel-balloons"),
     shapes: document.getElementById("panel-shapes"),
     music: document.getElementById("panel-music")
   };
   // Corre logo ao início e sempre que o ecrã roda ou muda de tamanho.
   new ResizeObserver(function () {
-    layoutAnimals();
+    animalBoard.layout();
+    objectBoard.layout();
     layoutShapes();
     layoutKeys();
   }).observe(stage);
@@ -1466,6 +1648,10 @@
     animals: {
       key: "toca-animais",
       text: "Toca nos animais!"
+    },
+    objects: {
+      key: "toca-objetos",
+      text: "Toca nos objetos!"
     },
     balloons: {
       key: "rebenta-baloes",
@@ -1492,7 +1678,7 @@
       Object.keys(panels).forEach(function (k) {
         panels[k].classList.toggle("active", k === mode);
       });
-      stopAnimalSound();
+      stopItemSound();
       if (currentMode === "balloons") stopBalloons();
       if (currentMode === "music") stopSong();
       currentMode = mode;
@@ -1508,7 +1694,7 @@
     soundOn = !soundOn;
     soundBtn.textContent = soundOn ? "🔊" : "🔇";
     if (!soundOn) {
-      stopAnimalSound();
+      stopItemSound();
       stopVoice();
     }
     if (soundOn) {
@@ -1579,7 +1765,7 @@
   // Todos os ficheiros do jogo além do index.html: é o que fica guardado para
   // jogar sem internet e o que vai no ZIP exportado.
   function gameFiles() {
-    return ["README.md", "manifest.webmanifest", "sw.js", "assets/fonts/baloo2-latin.woff2", "assets/fonts/OFL.txt", "assets/icons/icon.svg", "assets/icons/icon-192.png", "assets/icons/icon-512.png", "assets/icons/apple-touch-icon.png"].concat(animalKeys.map(function (key) {
+    return ["README.md", "assets/sounds/SOURCES.md", "manifest.webmanifest", "sw.js", "assets/fonts/baloo2-latin.woff2", "assets/fonts/OFL.txt", "assets/icons/icon.svg", "assets/icons/icon-192.png", "assets/icons/icon-512.png", "assets/icons/apple-touch-icon.png"].concat(soundKeys.map(function (key) {
       return "assets/sounds/" + key + ".mp3";
     }), voiceKeys.map(function (key) {
       return "assets/voice/" + key + ".mp3";
@@ -1655,7 +1841,7 @@
     [doc.documentElement, doc.body, doc.getElementById("app")].forEach(function (el) {
       if (el) el.removeAttribute("style");
     });
-    ["animalsGrid", "shapesGrid", "keys", "balloonField"].forEach(function (id) {
+    ["animalsGrid", "objectsGrid", "shapesGrid", "keys", "balloonField"].forEach(function (id) {
       var el = doc.getElementById(id);
       if (el) el.innerHTML = "";
     });
@@ -1951,7 +2137,7 @@
     if (ev.key === "Escape" && !exportOverlay.hidden) exportOverlay.hidden = true;
   });
   onHold(exportBtn, function () {
-    stopAnimalSound();
+    stopItemSound();
     stopVoice();
     exportOverlay.hidden = false;
     prepareExport();

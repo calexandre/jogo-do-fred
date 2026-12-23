@@ -9,8 +9,8 @@ A static PWA with no build step and no dependencies: `index.html` holds all HTML
 Learned from watching the child play. Do not break them.
 
 - **Every touch answers on contact.** React on `pointerdown`; sound never delays or blocks the reaction, even when `AudioContext` or `fetch` fails.
-- **Name first, sound after.** An animal's name is spoken in Portuguese, then the animal is heard.
-- **Real recordings only** for animal sounds, public domain or CC0. Synthesised ones were tried and rejected.
+- **Name first, sound after.** The name of an animal or object is spoken in Portuguese, then it is heard.
+- **Real recordings only** for animal sounds, public domain or CC0. Synthesised ones were tried and rejected. Read the author's description before using a download: several CC0 "animal" recordings turned out to be people imitating one.
 - **Recorded, lively pt-PT voice** for speech. The device's own voice is only a fallback.
 - **European Portuguese, never Brazilian**, in every word the child sees or hears.
 - **No spoken praise over the xylophone.** Tapping keys rains stars every 10 taps, silently.
@@ -24,6 +24,12 @@ Learned from watching the child play. Do not break them.
 - **Buttons inside the games** register through `onTap`, which stops the follow-up `click` from firing the action twice. Touch browsers unlock audio only when the finger lifts; the `pointerup` listener on `document` does that, and sounds queue until then.
 - **Button counts** come from `fitButtons` and `MIN_CELL`, not from media queries. Size the contents of a button with `--cell`.
 - **Speech** plays recorded clips from `assets/voice/`. A new spoken line needs a clip; without one it falls back to the device's own voice.
+
+## Adding an animal or object
+
+1. Add one entry to `animals` or `objects` in `index.html`; pages, offline cache and export follow from the lists.
+2. Add `assets/sounds/<key>.mp3` (mono, 1 to 3.5 s, no human voices) and its row in `assets/sounds/SOURCES.md`.
+3. Add `assets/voice/animal-<key>.mp3` or `objeto-<key>.mp3`. Clips added after the Muse export use `edge-tts`, voice `pt-PT-RaquelNeural`, `--pitch=+36Hz`, silence trimmed.
 
 ## Publishing
 
