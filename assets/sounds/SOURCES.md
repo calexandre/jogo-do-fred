@@ -20,7 +20,7 @@ As origens dos restantes sons vieram do Muse sem atribuição ("PD/CC0").
 | `comboio.mp3` | markedit | <https://freesound.org/s/157873/> |
 | `foca.mp3` | craigsmith | <https://freesound.org/s/675397/> |
 | `galinha.mp3` | Breviceps | <https://freesound.org/s/456803/> |
-| `grilo.mp3` | _sinny_ | <https://freesound.org/s/822935/> |
+| `grilo.mp3` | banasz | <https://freesound.org/s/583811/> |
 | `helicoptero.mp3` | peter1955 | <https://freesound.org/s/435676/> |
 | `lobo.mp3` | ondrosik | <https://freesound.org/s/143568/> |
 | `macaco.mp3` | Bidone | <https://freesound.org/s/67361/> |
