@@ -29,7 +29,7 @@ Learned from watching the child play. Do not break them.
 
 1. Add one entry to `animals` or `objects` in `index.html`; pages, offline cache and export follow from the lists.
 2. Add `assets/sounds/<key>.mp3` (mono, 1 to 3.5 s, no human voices) and its row in `assets/sounds/SOURCES.md`.
-3. Add `assets/voice/animal-<key>.mp3` or `objeto-<key>.mp3`. Clips added after the Muse export use `edge-tts`, voice `pt-PT-RaquelNeural`, `--pitch=+36Hz`, silence trimmed.
+3. Add `assets/voice/animal-<key>.mp3` or `objeto-<key>.mp3`. Clips added after the Muse export use `edge-tts`, voice `pt-PT-RaquelNeural`, `--pitch=+36Hz`, silence trimmed. That service often swallows the first consonant of a word spoken on its own ("Carro" came out as "Arro"): check each new clip with a transcriber, and if it is clipped, generate the word inside a phrase ("Olha o pombo!") and cut the word out.
 
 ## Publishing
 
