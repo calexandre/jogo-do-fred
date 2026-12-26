@@ -286,6 +286,33 @@
         100% { transform: scale(1) rotate(360deg); }
       }
 
+      /* colours */
+      .colors-grid { height: 100%; display: flex; flex-direction: column; gap: 14px; }
+      .color-card {
+        border: none; cursor: pointer; border-radius: 28px; padding: 10px;
+        display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+        box-shadow: 0 6px 0 var(--card-shadow), 0 12px 22px var(--card-shadow);
+        font-family: inherit;
+      }
+      .color-card .name {
+        background: rgba(255, 255, 255, 0.92); color: #1e3a4c; border-radius: 999px;
+        padding: 0.25em 0.7em; font-size: clamp(18px, calc(var(--cell) * 0.13), 44px);
+        font-weight: 800; line-height: 1;
+      }
+      .color-card .things {
+        flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+        gap: calc(var(--cell) * 0.04); pointer-events: none;
+        animation: thingsout 0.4s ease 2.2s forwards;
+      }
+      .color-card .things span {
+        width: calc(var(--cell) * 0.25); height: calc(var(--cell) * 0.25); border-radius: 50%;
+        display: grid; place-items: center; background: #fff;
+        font-size: calc(var(--cell) * 0.16); line-height: 1;
+        animation: jump 0.65s ease;
+      }
+      @keyframes thingsout { to { opacity: 0; } }
+      .color-card.bounce { animation: squash 0.65s ease; }
+
       /* music */
       #panel-music { display: none; flex-direction: column; gap: 12px; }
       #panel-music.active { display: flex; }
@@ -339,7 +366,7 @@
       .nav-btn.active { background: var(--nav-active); color: #5b4400; transform: translateY(-4px); box-shadow: 0 6px 16px var(--card-shadow); }
       .nav-btn.active .icon { animation: jump 0.6s ease; }
 
-      /* telemóveis estreitos: cinco separadores */
+      /* telemóveis estreitos: seis separadores */
       @media (max-width: 419px) {
         nav { gap: 2px; padding-left: 6px; padding-right: 6px; }
         .nav-btn .label { font-size: 14px; }
@@ -352,7 +379,7 @@
         .hello p { font-size: 20px; }
         .sound-btn { width: 64px; height: 64px; font-size: 32px; }
         .panel { padding: 14px 28px 20px; }
-        .board-grid, .shapes-grid { gap: 20px; }
+        .board-grid, .shapes-grid, .colors-grid { gap: 20px; }
         .pager { gap: 28px; }
         .pager-btn { width: 112px; height: 72px; font-size: 36px; }
         .keys { gap: 14px; }
@@ -487,6 +514,11 @@
           <div class="shapes-grid" id="shapesGrid"></div>
         </section>
 
+        <!-- Cores -->
+        <section class="panel" id="panel-colors" aria-label="Cores">
+          <div class="colors-grid" id="colorsGrid"></div>
+        </section>
+
         <!-- Música -->
         <section class="panel" id="panel-music" aria-label="Música">
           <div class="keys" id="keys"></div>
@@ -499,6 +531,7 @@
         <button class="nav-btn" data-mode="objects"><span class="icon">🚗</span><span class="label">Objetos</span></button>
         <button class="nav-btn" data-mode="balloons"><span class="icon">🎈</span><span class="label">Balões</span></button>
         <button class="nav-btn" data-mode="shapes"><span class="icon">⭐</span><span class="label">Formas</span></button>
+        <button class="nav-btn" data-mode="colors"><span class="icon">🎨</span><span class="label">Cores</span></button>
         <button class="nav-btn" data-mode="music"><span class="icon">🎵</span><span class="label">Música</span></button>
       </nav>
     </div>
@@ -614,7 +647,7 @@
     var scale = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
     tone(scale[step % scale.length], 0.05, 0.4, "triangle", 0.4);
   }
-  var voiceKeys = ["ola", "toca-animais", "animais", "mais-animais", "objetos", "mais-objetos", "toca-objetos", "elogio-1", "elogio-2", "elogio-3", "elogio-4", "rebenta-baloes", "toca-formas", "toca-musica", "forma-circulo-vermelho", "forma-circulo-azul", "forma-circulo-verde", "forma-circulo-amarelo", "forma-circulo-roxo", "forma-circulo-rosa", "forma-circulo-laranja", "forma-quadrado-vermelho", "forma-quadrado-azul", "forma-quadrado-verde", "forma-quadrado-amarelo", "forma-quadrado-roxo", "forma-quadrado-rosa", "forma-quadrado-laranja", "forma-triangulo-vermelho", "forma-triangulo-azul", "forma-triangulo-verde", "forma-triangulo-amarelo", "forma-triangulo-roxo", "forma-triangulo-rosa", "forma-triangulo-laranja", "forma-estrela-vermelho", "forma-estrela-azul", "forma-estrela-verde", "forma-estrela-amarelo", "forma-estrela-roxo", "forma-estrela-rosa", "forma-estrela-laranja", "baloes-5", "baloes-10", "baloes-15", "baloes-20", "baloes-25", "baloes-30", "baloes-35", "baloes-40", "baloes-45", "baloes-50"]; // os nomes dos animais e objetos juntam-se mais abaixo
+  var voiceKeys = ["ola", "toca-animais", "animais", "mais-animais", "objetos", "mais-objetos", "toca-objetos", "elogio-1", "elogio-2", "elogio-3", "elogio-4", "rebenta-baloes", "toca-formas", "toca-cores", "toca-musica", "forma-circulo-vermelho", "forma-circulo-azul", "forma-circulo-verde", "forma-circulo-amarelo", "forma-circulo-roxo", "forma-circulo-rosa", "forma-circulo-laranja", "forma-quadrado-vermelho", "forma-quadrado-azul", "forma-quadrado-verde", "forma-quadrado-amarelo", "forma-quadrado-roxo", "forma-quadrado-rosa", "forma-quadrado-laranja", "forma-triangulo-vermelho", "forma-triangulo-azul", "forma-triangulo-verde", "forma-triangulo-amarelo", "forma-triangulo-roxo", "forma-triangulo-rosa", "forma-triangulo-laranja", "forma-estrela-vermelho", "forma-estrela-azul", "forma-estrela-verde", "forma-estrela-amarelo", "forma-estrela-roxo", "forma-estrela-rosa", "forma-estrela-laranja", "baloes-5", "baloes-10", "baloes-15", "baloes-20", "baloes-25", "baloes-30", "baloes-35", "baloes-40", "baloes-45", "baloes-50"]; // os nomes dos animais, objetos e cores juntam-se mais abaixo
   var voiceBuffers = {};
   var voiceEl = null;
   var voiceSource = null;
@@ -726,13 +759,16 @@
     stopVoice();
     var token = voiceToken;
     var fired = false;
+    var failed = false;
     function done() {
       if (fired || token !== voiceToken) return;
       fired = true;
       if (onDone) onDone();
     }
     function fail() {
-      if (fired || token !== voiceToken) return;
+      // um clip em falta falha duas vezes: no onerror e no play()
+      if (fired || failed || token !== voiceToken) return;
+      failed = true;
       speakFallback(fallbackText, done);
     }
     try {
@@ -1490,6 +1526,95 @@
     setCell(shapesGrid, grid.cell);
     fillRows(shapesGrid, shapeButtons.slice(0, grid.count), grid.rows);
   }
+  // Cada botão tem sempre a mesma cor, em tons puros para não se confundirem
+  // (o vermelho das formas é quase rosa). Ao tocar aparecem coisas dessa cor.
+  var colors = [{
+    key: "vermelho",
+    name: "Vermelho",
+    hex: "#e3202b",
+    things: ["🍎", "🍓", "🍒", "🚒"],
+    freq: 392.0
+  }, {
+    key: "azul",
+    name: "Azul",
+    hex: "#1565e0",
+    things: ["🐳", "👖", "🐟", "💙"],
+    freq: 440.0
+  }, {
+    key: "amarelo",
+    name: "Amarelo",
+    hex: "#ffd500",
+    things: ["🍌", "🍋", "🐤", "🌻"],
+    freq: 493.88
+  }, {
+    key: "verde",
+    name: "Verde",
+    hex: "#1fa83c",
+    things: ["🐸", "🥦", "🌳", "🍏"],
+    freq: 523.25
+  }, {
+    key: "laranja",
+    name: "Laranja",
+    hex: "#ff8000",
+    things: ["🍊", "🥕", "🦊", "🎃"],
+    freq: 587.33
+  }, {
+    key: "roxo",
+    name: "Roxo",
+    hex: "#7b2fbe",
+    things: ["🍇", "🍆", "💜"],
+    freq: 659.25
+  }, {
+    key: "rosa",
+    name: "Rosa",
+    hex: "#ff8ac4",
+    things: ["🐷", "🌸", "🦩", "💗"],
+    freq: 698.46
+  }];
+  [].push.apply(voiceKeys, colors.map(function (c) {
+    return "cor-" + c.key;
+  }));
+  var colorsGrid = document.getElementById("colorsGrid");
+  // As coisas saltam dentro de bolhas brancas: um morango não se vê sobre vermelho.
+  function showThings(btn, things) {
+    var old = btn.querySelector(".things");
+    if (old) old.remove();
+    var row = document.createElement("span");
+    row.className = "things";
+    row.setAttribute("aria-hidden", "true");
+    row.innerHTML = things.map(function (thing) {
+      return "<span>" + thing + "</span>";
+    }).join("");
+    btn.insertBefore(row, btn.firstChild);
+    row.addEventListener("animationend", function (ev) {
+      if (ev.target === row) row.remove();
+    });
+  }
+  var colorButtons = colors.map(function (col) {
+    var btn = document.createElement("button");
+    btn.className = "color-card";
+    btn.style.background = col.hex;
+    btn.setAttribute("aria-label", col.name);
+    btn.innerHTML = '<span class="name">' + col.name + "</span>";
+    onTap(btn, function () {
+      btn.classList.remove("bounce");
+      void btn.offsetWidth;
+      btn.classList.add("bounce");
+      var c = centerOf(btn);
+      showThings(btn, col.things);
+      registerTap(true); // sem elogio falado: tapava o nome da cor
+      ensureAudio();
+      tone(col.freq, 0, 0.3, "triangle", 0.25);
+      speakClip("cor-" + col.key, col.name + "!");
+    });
+    return btn;
+  });
+  function layoutColors() {
+    var area = panelArea(panels.colors);
+    var grid = bestGrid(colors.length, area.w, area.h, px(colorsGrid, "rowGap"));
+    setCell(colorsGrid, grid.cell);
+    fillRows(colorsGrid, colorButtons, grid.rows);
+  }
   var notes = [{
     label: "Dó",
     freq: 261.63,
@@ -1635,6 +1760,7 @@
     objects: document.getElementById("panel-objects"),
     balloons: document.getElementById("panel-balloons"),
     shapes: document.getElementById("panel-shapes"),
+    colors: document.getElementById("panel-colors"),
     music: document.getElementById("panel-music")
   };
   // Corre logo ao início e sempre que o ecrã roda ou muda de tamanho.
@@ -1642,6 +1768,7 @@
     animalBoard.layout();
     objectBoard.layout();
     layoutShapes();
+    layoutColors();
     layoutKeys();
   }).observe(stage);
   var greetings = {
@@ -1660,6 +1787,10 @@
     shapes: {
       key: "toca-formas",
       text: "Toca nas formas!"
+    },
+    colors: {
+      key: "toca-cores",
+      text: "Toca nas cores!"
     },
     music: {
       key: "toca-musica",
@@ -1841,7 +1972,7 @@
     [doc.documentElement, doc.body, doc.getElementById("app")].forEach(function (el) {
       if (el) el.removeAttribute("style");
     });
-    ["animalsGrid", "objectsGrid", "shapesGrid", "keys", "balloonField"].forEach(function (id) {
+    ["animalsGrid", "objectsGrid", "shapesGrid", "colorsGrid", "keys", "balloonField"].forEach(function (id) {
       var el = doc.getElementById(id);
       if (el) el.innerHTML = "";
     });
@@ -1904,10 +2035,12 @@
   }
   function fetchBytes(path) {
     return fetch(path).then(function (r) {
+      // clip ainda por gravar (docs/voice-pending.md): o ZIP segue sem ele
+      if (r.status === 404 && path.indexOf("assets/voice/") === 0) return null;
       if (!r.ok) throw new Error(path);
       return r.arrayBuffer();
     }).then(function (buf) {
-      return new Uint8Array(buf);
+      return buf && new Uint8Array(buf);
     }).catch(function () {
       throw new Error(path);
     });
@@ -1932,7 +2065,9 @@
     var workers = [];
     for (var w = 0; w < 6; w++) workers.push(worker());
     return Promise.all(workers).then(function () {
-      return results;
+      return results.filter(function (file) {
+        return file.data;
+      });
     });
   }
   var crcTable = null;

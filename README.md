@@ -1,7 +1,7 @@
 # Jogo do Fred
 
 Jogos de toque para crianças de 2 anos: animais e objetos com o nome dito em
-português e o som real a seguir, balões para rebentar, formas e cores, e música.
+português e o som real a seguir, balões para rebentar, formas, cores e música.
 
 Funciona em tablet, telemóvel e computador, e instala-se a partir do browser:
 **<https://calexandre.github.io/jogo-do-fred/>**
@@ -35,7 +35,7 @@ Abrir o ficheiro diretamente (`file://`) não chega: os browsers bloqueiam os so
 - `manifest.webmanifest`: nome, ícones e ecrã inteiro da app instalada
 - `assets/sounds/`: 30 sons de animais e 18 de objetos (gravações PD/CC0, ver
   `SOURCES.md`)
-- `assets/voice/`: 100 clips de voz (nomes, elogios, contagens)
+- `assets/voice/`: 108 clips de voz (nomes, cores, elogios, contagens)
 - `assets/fonts/`: Baloo 2 (licença OFL)
 - `assets/icons/`: ícones da app, gerados a partir de `icon.svg`
 
