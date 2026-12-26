@@ -1602,6 +1602,7 @@
       btn.classList.add("bounce");
       var c = centerOf(btn);
       showThings(btn, col.things);
+      burst(c.x, c.y, 9);
       registerTap(true); // sem elogio falado: tapava o nome da cor
       ensureAudio();
       tone(col.freq, 0, 0.3, "triangle", 0.25);
