@@ -1,7 +1,7 @@
 # Jogo do Fred
 
 Jogos de toque para crianças de 2 anos: animais e objetos com o nome dito em
-português e o som real a seguir, balões para rebentar, formas e cores, e música.
+português e o som real a seguir, balões para rebentar, formas, cores e música.
 
 Funciona em tablet, telemóvel e computador, e instala-se a partir do browser:
 **<https://calexandre.github.io/jogo-do-fred/>**
