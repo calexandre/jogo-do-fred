@@ -299,18 +299,18 @@
         padding: 0.25em 0.7em; font-size: clamp(18px, calc(var(--cell) * 0.13), 44px);
         font-weight: 800; line-height: 1;
       }
-      .color-card .things {
+      .color-card .thing {
         flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
-        gap: calc(var(--cell) * 0.04); pointer-events: none;
-        animation: thingsout 0.4s ease 2.2s forwards;
+        pointer-events: none;
+        animation: thingout 0.4s ease 2.2s forwards;
       }
-      .color-card .things span {
-        width: calc(var(--cell) * 0.25); height: calc(var(--cell) * 0.25); border-radius: 50%;
+      .color-card .thing span {
+        width: calc(var(--cell) * 0.58); height: calc(var(--cell) * 0.58); border-radius: 50%;
         display: grid; place-items: center; background: #fff;
-        font-size: calc(var(--cell) * 0.16); line-height: 1;
+        font-size: calc(var(--cell) * 0.4); line-height: 1;
         animation: jump 0.65s ease;
       }
-      @keyframes thingsout { to { opacity: 0; } }
+      @keyframes thingout { to { opacity: 0; } }
       .color-card.bounce { animation: squash 0.65s ease; }
 
       /* music */
@@ -1526,8 +1526,9 @@
     setCell(shapesGrid, grid.cell);
     fillRows(shapesGrid, shapeButtons.slice(0, grid.count), grid.rows);
   }
+  // Antes de juntar uma coisa, vê o emoji no Android: a 🦋 é laranja, a 🐳 cinzenta e o 🎀 vermelho.
   // Cada botão tem sempre a mesma cor, em tons puros para não se confundirem
-  // (o vermelho das formas é quase rosa). Ao tocar aparecem coisas dessa cor.
+  // (o vermelho das formas é quase rosa). Cada toque mostra outra coisa dessa cor.
   var colors = [{
     key: "vermelho",
     name: "Vermelho",
@@ -1538,7 +1539,7 @@
     key: "azul",
     name: "Azul",
     hex: "#1565e0",
-    things: ["🐳", "👖", "🐟", "💙"],
+    things: ["🚙", "👖", "🐟", "💙"],
     freq: 440.0
   }, {
     key: "amarelo",
@@ -1568,29 +1569,28 @@
     key: "rosa",
     name: "Rosa",
     hex: "#ff8ac4",
-    things: ["🐷", "🌸", "🦩", "💗"],
+    things: ["🌸", "🦩", "💗"],
     freq: 698.46
   }];
   [].push.apply(voiceKeys, colors.map(function (c) {
     return "cor-" + c.key;
   }));
   var colorsGrid = document.getElementById("colorsGrid");
-  // As coisas saltam dentro de bolhas brancas: um morango não se vê sobre vermelho.
-  function showThings(btn, things) {
-    var old = btn.querySelector(".things");
+  // A coisa salta dentro de uma bolha branca: um morango não se vê sobre vermelho.
+  function showThing(btn, thing) {
+    var old = btn.querySelector(".thing");
     if (old) old.remove();
-    var row = document.createElement("span");
-    row.className = "things";
-    row.setAttribute("aria-hidden", "true");
-    row.innerHTML = things.map(function (thing) {
-      return "<span>" + thing + "</span>";
-    }).join("");
-    btn.insertBefore(row, btn.firstChild);
-    row.addEventListener("animationend", function (ev) {
-      if (ev.target === row) row.remove();
+    var box = document.createElement("span");
+    box.className = "thing";
+    box.setAttribute("aria-hidden", "true");
+    box.innerHTML = "<span>" + thing + "</span>";
+    btn.insertBefore(box, btn.firstChild);
+    box.addEventListener("animationend", function (ev) {
+      if (ev.target === box) box.remove();
     });
   }
   var colorButtons = colors.map(function (col) {
+    var taps = 0;
     var btn = document.createElement("button");
     btn.className = "color-card";
     btn.style.background = col.hex;
@@ -1601,7 +1601,8 @@
       void btn.offsetWidth;
       btn.classList.add("bounce");
       var c = centerOf(btn);
-      showThings(btn, col.things);
+      showThing(btn, col.things[taps++ % col.things.length]);
+      burst(c.x, c.y, 9);
       registerTap(true); // sem elogio falado: tapava o nome da cor
       ensureAudio();
       tone(col.freq, 0, 0.3, "triangle", 0.25);
